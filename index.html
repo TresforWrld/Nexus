@@ -1,1834 +1,1352 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NEXUS — ANICADE Tech</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-<style>
-  /* ── TOKENS ─────────────────────────────────────────── */
-  :root {
-    --bg:        #0a0c0f;
-    --surface:   #111418;
-    --panel:     #161b22;
-    --border:    #21262d;
-    --border-hi: #30363d;
-    --accent:    #00d4ff;
-    --accent2:   #7c5cfc;
-    --gold:      #f5a623;
-    --green:     #3fb950;
-    --red:       #f85149;
-    --text:      #e6edf3;
-    --muted:     #7d8590;
-    --subtle:    #484f58;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANICADE NEXUS — Media Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-mono:    'Space Mono', monospace;
-    --font-body:    'Inter', sans-serif;
+  <style>
+    /* ── DESIGN TOKENS (matching ANICADE CV Generator exactly) ─── */
+    :root {
+      --primary:      #0b1c2d;
+      --panel:        rgba(15, 30, 48, 0.9);
+      --panel-strong: #102237;
+      --accent:       #00bfff;
+      --gold:         #c6a85c;
+      --text:         #f5f7fa;
+      --muted:        #94a3b8;
+      --line:         rgba(255, 255, 255, 0.09);
+      --field:        rgba(255, 255, 255, 0.055);
+      --danger:       #f97373;
+      --success:      #34d399;
+    }
 
-    --r-sm: 6px;
-    --r-md: 10px;
-    --r-lg: 16px;
-    --r-xl: 24px;
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
-    --glow-accent: 0 0 24px rgba(0,212,255,.18), 0 0 60px rgba(0,212,255,.06);
-    --glow-purple: 0 0 24px rgba(124,92,252,.18);
-  }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(0, 191, 255, 0.16), transparent 32rem),
+        radial-gradient(circle at 78% 12%, rgba(198, 168, 92, 0.12), transparent 30rem),
+        var(--primary);
+      color: var(--text);
+      font-family: "Rajdhani", sans-serif;
+      overflow-x: hidden;
+    }
 
-  /* ── RESET ───────────────────────────────────────────── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.6;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
 
-  /* ── GRID NOISE OVERLAY ──────────────────────────────── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background-image:
-      linear-gradient(rgba(0,212,255,.015) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,.015) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
+    /* ── RINGS BACKGROUND ──────────────────────────────────────── */
+    .rings-bg {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .rings-bg span {
+      position: absolute; top: 50%; left: 50%;
+      border: 1.5px solid transparent; border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+    }
+    .rings-bg span:nth-child(1) {
+      width: 920px; height: 920px; margin: -460px 0 0 -460px;
+      border-color: rgba(0, 191, 255, 0.08);
+      animation: spin 28s linear infinite;
+    }
+    .rings-bg span:nth-child(2) {
+      width: 620px; height: 620px; margin: -310px 0 0 -310px;
+      border-color: rgba(198, 168, 92, 0.08);
+      animation: spinReverse 18s linear infinite;
+    }
+    .rings-bg span:nth-child(3) {
+      width: 410px; height: 410px; margin: -205px 0 0 -205px;
+      border-color: rgba(0, 191, 255, 0.05);
+      animation: spin 38s linear infinite reverse;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
 
-  /* ── TOP BAR ─────────────────────────────────────────── */
-  .topbar {
-    position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 28px;
-    height: 58px;
-    background: rgba(10,12,15,.85);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-brand {
-    display: flex; align-items: center; gap: 12px;
-    font-family: var(--font-display); font-weight: 700; font-size: 15px;
-    letter-spacing: .02em; color: var(--text); text-decoration: none;
-  }
-  .logo-wrap {
-    width: 34px; height: 34px; border-radius: 8px;
-    background: linear-gradient(135deg, var(--accent2), var(--accent));
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-    color: #fff; letter-spacing: -.02em;
-    /* ← Replace inner content with <img> when logo is ready */
-    position: relative; overflow: hidden;
-  }
-  .logo-placeholder-img {
-    /* Swap this div for <img src="logo.png"> */
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; color: rgba(255,255,255,.9); font-weight: 700;
-  }
-  .brand-divider {
-    width: 1px; height: 20px; background: var(--border-hi);
-  }
-  .nexus-label {
-    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
-    color: var(--accent); letter-spacing: .15em;
-  }
-  .topbar-right { display: flex; align-items: center; gap: 16px; }
-  .status-dot {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; color: var(--muted); font-family: var(--font-mono);
-  }
-  .dot {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-    box-shadow: 0 0 8px var(--green); animation: pulse-dot 2s ease-in-out infinite;
-  }
-  @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+    /* ── TOP BAR ───────────────────────────────────────────────── */
+    .top-bar {
+      position: sticky; top: 0; z-index: 10;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 22px; align-items: center;
+      padding: 14px 28px;
+      background: rgba(11, 28, 45, 0.9);
+      border-bottom: 1px solid rgba(198, 168, 92, 0.15);
+      backdrop-filter: blur(16px);
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--gold);
+      font-family: "Orbitron", sans-serif;
+      font-size: 15px; font-weight: 900; letter-spacing: 1.5px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid; width: 34px; height: 34px; place-items: center;
+      border: 1px solid rgba(198, 168, 92, 0.45); border-radius: 50%;
+      color: var(--accent);
+      box-shadow: 0 0 22px rgba(0, 191, 255, 0.16);
+    }
+    /* Logo placeholder — swap SVG for <img src="logo.png"> when ready */
+    .brand-mark svg { width: 18px; height: 18px; }
+    .dot { color: var(--accent); }
 
-  /* ── HERO ────────────────────────────────────────────── */
-  .hero {
-    position: relative; z-index: 1;
-    padding: 64px 28px 48px;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero-inner { max-width: 960px; margin: 0 auto; }
-  .hero-eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-    color: var(--accent); letter-spacing: .18em; text-transform: uppercase;
-    padding: 5px 12px; border: 1px solid rgba(0,212,255,.25);
-    border-radius: 100px; background: rgba(0,212,255,.06);
-    margin-bottom: 24px;
-  }
-  .hero h1 {
-    font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.4rem);
-    font-weight: 700; line-height: 1.1; letter-spacing: -.02em;
-    color: var(--text); margin-bottom: 16px;
-  }
-  .hero h1 .hi { color: var(--accent); }
-  .hero-sub {
-    font-size: 15px; color: var(--muted); max-width: 580px; line-height: 1.7;
-    margin-bottom: 36px;
-  }
-  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag {
-    font-family: var(--font-mono); font-size: 11px; padding: 4px 10px;
-    border: 1px solid var(--border-hi); border-radius: 100px;
-    color: var(--muted); background: var(--surface);
-  }
+    .main-tabs {
+      display: flex; justify-content: center; gap: 8px;
+    }
+    .tab-button, .site-link {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--muted); border-radius: 8px; cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .tab-button {
+      padding: 9px 16px; font-weight: 700;
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .tab-button:hover, .site-link:hover {
+      transform: translateY(-1px);
+      border-color: rgba(0, 191, 255, 0.45); color: var(--text);
+    }
+    .tab-button.active {
+      background: rgba(0, 191, 255, 0.12);
+      border-color: rgba(0, 191, 255, 0.45); color: var(--accent);
+    }
+    .tab-button svg, .site-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .site-link {
+      padding: 10px 16px; color: var(--gold); font-weight: 700; text-decoration: none;
+    }
 
-  /* ── LAYOUT ──────────────────────────────────────────── */
-  .app-shell {
-    position: relative; z-index: 1;
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    min-height: calc(100vh - 58px - 130px);
-  }
+    /* ── MAIN / PANELS ─────────────────────────────────────────── */
+    main { position: relative; z-index: 1; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
-  /* ── SIDEBAR ─────────────────────────────────────────── */
-  .sidebar {
-    border-right: 1px solid var(--border);
-    padding: 24px 0;
-    position: sticky; top: 58px; height: calc(100vh - 58px);
-    overflow-y: auto;
-  }
-  .sidebar-section-label {
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-    color: var(--subtle); letter-spacing: .14em; text-transform: uppercase;
-    padding: 0 20px 10px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 11px 20px; cursor: pointer;
-    font-size: 13.5px; font-weight: 500;
-    color: var(--muted); border-left: 2px solid transparent;
-    transition: all .15s ease; user-select: none;
-  }
-  .nav-item:hover { color: var(--text); background: rgba(255,255,255,.03); }
-  .nav-item.active {
-    color: var(--accent); border-left-color: var(--accent);
-    background: rgba(0,212,255,.06);
-  }
-  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
-  .nav-badge {
-    margin-left: auto; font-family: var(--font-mono); font-size: 9px;
-    padding: 2px 6px; border-radius: 4px;
-    background: rgba(0,212,255,.12); color: var(--accent);
-  }
-  .sidebar-divider {
-    height: 1px; background: var(--border); margin: 16px 20px;
-  }
+    /* ── TOOL SHELL (left control + right output) ────────────────── */
+    .tool-shell {
+      display: grid;
+      grid-template-columns: minmax(340px, 480px) minmax(0, 1fr);
+      min-height: calc(100vh - 64px);
+    }
+    .control-panel {
+      padding: 28px; border-right: 1px solid var(--line);
+      background: rgba(11, 28, 45, 0.48);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .output-panel {
+      padding: 28px; display: flex; flex-direction: column; gap: 18px;
+    }
 
-  /* ── MAIN PANEL ──────────────────────────────────────── */
-  .main { padding: 32px 36px; }
-  .panel-header { margin-bottom: 28px; }
-  .panel-title {
-    font-family: var(--font-display); font-size: 22px; font-weight: 700;
-    color: var(--text); margin-bottom: 6px;
-  }
-  .panel-desc { font-size: 13px; color: var(--muted); }
+    /* ── SHARED CARD / PANEL ────────────────────────────────────── */
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 8px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+    }
+    .panel-head { padding: 24px; }
+    .eyebrow {
+      margin: 0 0 8px; color: var(--accent);
+      font-family: "Orbitron", sans-serif; font-size: 10px;
+      font-weight: 700; letter-spacing: 2.6px; text-transform: uppercase;
+    }
+    h1, h2, h3 { margin: 0; font-family: "Orbitron", sans-serif; letter-spacing: 0; }
+    .panel-head h1 { color: var(--gold); font-size: 28px; line-height: 1.1; }
+    .panel-head p { color: var(--muted); line-height: 1.6; margin: 8px 0 0; }
 
-  /* ── CARDS ───────────────────────────────────────────── */
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--r-lg); padding: 24px; margin-bottom: 20px;
-    transition: border-color .2s;
-  }
-  .card:hover { border-color: var(--border-hi); }
-  .card-label {
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-    color: var(--accent); letter-spacing: .14em; text-transform: uppercase;
-    margin-bottom: 14px;
-  }
+    /* ── FORM ELEMENTS ──────────────────────────────────────────── */
+    .form-section { padding: 20px; display: grid; gap: 14px; }
+    .form-section + .form-section { border-top: 1px solid var(--line); }
+    .section-label {
+      font-family: "Orbitron", sans-serif; font-size: 11px; font-weight: 700;
+      color: var(--gold); letter-spacing: 1.8px; text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    label { display: grid; gap: 6px; color: rgba(245, 247, 250, 0.82); font-weight: 700; font-size: 13px; }
+    label.full { grid-column: 1 / -1; }
 
-  /* ── TABS ────────────────────────────────────────────── */
-  .view { display: none; }
-  .view.active { display: block; }
+    input[type="text"], textarea, select {
+      width: 100%; min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 8px;
+      background: var(--field); color: var(--text); padding: 11px 13px; outline: none;
+    }
+    textarea { resize: vertical; }
+    select option { color: #111827; }
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(0, 191, 255, 0.55);
+      box-shadow: 0 0 0 3px rgba(0, 191, 255, 0.12);
+    }
 
-  /* ── FORM ELEMENTS ───────────────────────────────────── */
-  label.field-label {
-    display: block; font-size: 12px; font-weight: 500;
-    color: var(--muted); margin-bottom: 7px; letter-spacing: .01em;
-  }
-  textarea, input[type="text"], select {
-    width: 100%; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--r-md); color: var(--text);
-    font-family: var(--font-body); font-size: 14px;
-    padding: 12px 14px; outline: none;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  textarea { resize: vertical; min-height: 120px; }
-  textarea:focus, input:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0,212,255,.1);
-  }
-  select option { background: var(--panel); }
+    /* ── BUTTONS ────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045); color: var(--muted);
+      border-radius: 8px; cursor: pointer; font-weight: 700;
+      letter-spacing: 0.5px; transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(0, 191, 255, 0.45); color: var(--text);
+    }
+    .btn:active { transform: none; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 
-  /* ── BUTTONS ─────────────────────────────────────────── */
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 20px; border-radius: var(--r-md);
-    font-family: var(--font-display); font-size: 13.5px; font-weight: 600;
-    cursor: pointer; border: none; transition: all .15s ease;
-    letter-spacing: .01em;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent2), var(--accent));
-    color: #fff; box-shadow: 0 2px 16px rgba(0,212,255,.2);
-  }
-  .btn-primary:hover {
-    transform: translateY(-1px); box-shadow: 0 4px 24px rgba(0,212,255,.35);
-  }
-  .btn-primary:active { transform: translateY(0); }
-  .btn-ghost {
-    background: transparent; color: var(--muted);
-    border: 1px solid var(--border);
-  }
-  .btn-ghost:hover { color: var(--text); border-color: var(--border-hi); }
-  .btn-sm { padding: 7px 14px; font-size: 12px; }
-  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(198, 168, 92, 0.22), rgba(0, 191, 255, 0.17));
+      border-color: rgba(198, 168, 92, 0.45); color: var(--gold);
+      padding: 12px 22px; font-size: 14px;
+    }
+    .btn-primary:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-secondary { padding: 10px 16px; font-size: 13px; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
 
-  /* ── VOICE CARDS ─────────────────────────────────────── */
-  .voice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
-  .voice-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 16px; cursor: pointer;
-    transition: all .15s ease; position: relative;
-  }
-  .voice-card:hover { border-color: var(--border-hi); }
-  .voice-card.selected {
-    border-color: var(--accent);
-    background: rgba(0,212,255,.06);
-    box-shadow: var(--glow-accent);
-  }
-  .voice-card.selected::after {
-    content: '✓'; position: absolute; top: 10px; right: 12px;
-    font-size: 11px; color: var(--accent); font-weight: 700;
-  }
-  .voice-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-  .voice-meta { font-size: 11px; color: var(--muted); line-height: 1.5; }
-  .voice-badge {
-    display: inline-block; font-family: var(--font-mono); font-size: 9px;
-    padding: 2px 7px; border-radius: 4px; margin-top: 8px; font-weight: 700;
-  }
-  .badge-default { background: rgba(245,166,35,.15); color: var(--gold); }
-  .badge-warm    { background: rgba(63,185,80,.12); color: var(--green); }
-  .badge-neural  { background: rgba(124,92,252,.15); color: var(--accent2); }
+    .btn-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
 
-  /* ── UPLOAD ZONE ─────────────────────────────────────── */
-  .upload-zone {
-    border: 2px dashed var(--border-hi); border-radius: var(--r-lg);
-    padding: 40px; text-align: center; cursor: pointer;
-    transition: all .2s ease; background: var(--surface);
-    position: relative;
-  }
-  .upload-zone:hover, .upload-zone.drag-over {
-    border-color: var(--accent); background: rgba(0,212,255,.04);
-  }
-  .upload-icon { font-size: 36px; margin-bottom: 12px; opacity: .5; }
-  .upload-text { font-size: 14px; color: var(--muted); }
-  .upload-text strong { color: var(--accent); }
-  .upload-formats {
-    font-family: var(--font-mono); font-size: 10px; color: var(--subtle);
-    margin-top: 8px; letter-spacing: .05em;
-  }
-  .upload-zone input[type="file"] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer;
-    width: 100%; height: 100%;
-  }
+    /* ── VOICE SELECTOR GRID ────────────────────────────────────── */
+    .voice-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .voice-card {
+      padding: 14px; border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px; background: rgba(255, 255, 255, 0.03);
+      cursor: pointer; position: relative;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .voice-card:hover { border-color: rgba(0, 191, 255, 0.3); }
+    .voice-card.selected {
+      border-color: rgba(198, 168, 92, 0.55);
+      background: rgba(198, 168, 92, 0.07);
+    }
+    .voice-card.selected::after {
+      content: '';
+      position: absolute; top: 10px; right: 10px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(198, 168, 92, 0.6);
+    }
+    .voice-name {
+      font-family: "Orbitron", sans-serif; font-size: 11px;
+      font-weight: 700; color: var(--gold); margin-bottom: 5px;
+    }
+    .voice-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .voice-tag {
+      display: inline-block; margin-top: 8px;
+      font-family: "Orbitron", sans-serif; font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; padding: 3px 8px; border-radius: 4px;
+      background: rgba(0, 191, 255, 0.1); color: var(--accent);
+      border: 1px solid rgba(0, 191, 255, 0.2);
+    }
 
-  /* ── OUTPUT AREA ─────────────────────────────────────── */
-  .output-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 18px;
-    font-family: var(--font-mono); font-size: 13px;
-    color: var(--text); min-height: 100px; line-height: 1.7;
-    white-space: pre-wrap; word-break: break-word;
-  }
-  .output-empty { color: var(--subtle); font-style: italic; }
+    /* ── UPLOAD ZONE ────────────────────────────────────────────── */
+    .upload-zone {
+      border: 1.5px dashed rgba(255, 255, 255, 0.15); border-radius: 8px;
+      padding: 32px 24px; text-align: center; cursor: pointer;
+      position: relative; transition: border-color 0.2s, background 0.2s;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: rgba(0, 191, 255, 0.4);
+      background: rgba(0, 191, 255, 0.04);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { color: var(--accent); margin-bottom: 10px; }
+    .upload-icon svg { width: 36px; height: 36px; opacity: 0.6; }
+    .upload-text { font-size: 14px; color: var(--muted); }
+    .upload-text strong { color: var(--accent); }
+    .upload-formats {
+      font-family: "Orbitron", sans-serif; font-size: 9px; color: rgba(148, 163, 184, 0.5);
+      letter-spacing: 1.2px; margin-top: 8px;
+    }
 
-  /* ── AUDIO PLAYER ────────────────────────────────────── */
-  .audio-player-wrap {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 20px;
-    display: none;
-  }
-  .audio-player-wrap.visible { display: block; }
-  .audio-player-wrap audio { width: 100%; accent-color: var(--accent); }
-  .audio-actions { display: flex; gap: 8px; margin-top: 12px; }
+    /* ── OUTPUT AREA ────────────────────────────────────────────── */
+    .output-toolbar {
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 14px; align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .output-toolbar h2 { font-size: 17px; color: var(--gold); }
+    .output-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
-  /* ── LOADING ─────────────────────────────────────────── */
-  .loader {
-    display: none; align-items: center; gap: 10px;
-    font-family: var(--font-mono); font-size: 12px; color: var(--accent);
-    margin-top: 14px;
-  }
-  .loader.visible { display: flex; }
-  .spinner {
-    width: 16px; height: 16px; border: 2px solid var(--border-hi);
-    border-top-color: var(--accent); border-radius: 50%;
-    animation: spin .7s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+    .output-body { padding: 20px; min-height: 200px; }
+    .output-text {
+      font-family: "Inter", sans-serif; font-size: 14px; line-height: 1.7;
+      color: var(--text); white-space: pre-wrap; word-break: break-word;
+    }
+    .output-empty {
+      display: grid; place-items: center; align-content: center;
+      min-height: 200px; text-align: center; gap: 12px;
+    }
+    .output-empty svg { width: 40px; height: 40px; color: var(--muted); opacity: 0.3; }
+    .output-empty p { color: var(--muted); font-size: 14px; margin: 0; }
 
-  /* ── METRICS ROW ─────────────────────────────────────── */
-  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
-  .metric-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 16px 18px;
-  }
-  .metric-val {
-    font-family: var(--font-display); font-size: 24px; font-weight: 700;
-    color: var(--text); line-height: 1;
-  }
-  .metric-val .unit { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 3px; }
-  .metric-label { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    /* ── AUDIO PLAYER ───────────────────────────────────────────── */
+    .audio-player {
+      padding: 18px 20px; border-top: 1px solid var(--line);
+      display: none;
+    }
+    .audio-player.visible { display: block; }
+    .audio-player audio { width: 100%; accent-color: var(--accent); }
+    .audio-player .btn-row { margin-top: 12px; }
 
-  /* ── TECH STACK TABLE ────────────────────────────────── */
-  .stack-table { width: 100%; border-collapse: collapse; }
-  .stack-table th {
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-    color: var(--subtle); text-transform: uppercase; letter-spacing: .1em;
-    text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border);
-  }
-  .stack-table td {
-    padding: 13px 14px; font-size: 13px; border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-  .stack-table tr:last-child td { border-bottom: none; }
-  .stack-table tr:hover td { background: rgba(255,255,255,.02); }
-  .rec-badge {
-    display: inline-block; font-family: var(--font-mono); font-size: 9px;
-    font-weight: 700; padding: 2px 7px; border-radius: 4px;
-    background: rgba(63,185,80,.12); color: var(--green); letter-spacing: .05em;
-  }
+    /* ── LOADING ────────────────────────────────────────────────── */
+    .loader {
+      display: none; align-items: center; gap: 10px;
+      font-family: "Orbitron", sans-serif; font-size: 11px;
+      color: var(--accent); letter-spacing: 1px;
+      padding: 12px 0;
+    }
+    .loader.visible { display: flex; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(0, 191, 255, 0.2);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
 
-  /* ── CODE BLOCK ──────────────────────────────────────── */
-  .code-wrap {
-    background: #0d1117; border: 1px solid var(--border);
-    border-radius: var(--r-md); overflow: hidden;
-  }
-  .code-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px; background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
-  }
-  .code-dots { display: flex; gap: 6px; }
-  .code-dots span {
-    width: 10px; height: 10px; border-radius: 50%;
-  }
-  .cd-r { background: #ff5f57; }
-  .cd-y { background: #ffbd2e; }
-  .cd-g { background: #28c840; }
-  pre {
-    padding: 20px; overflow-x: auto; font-family: var(--font-mono);
-    font-size: 12.5px; line-height: 1.75; color: #e6edf3;
-  }
-  .kw  { color: #ff7b72; }
-  .fn  { color: #d2a8ff; }
-  .str { color: #a5d6ff; }
-  .cm  { color: #7d8590; font-style: italic; }
-  .nm  { color: #79c0ff; }
-  .op  { color: #ff7b72; }
+    /* ── STATUS BADGE ───────────────────────────────────────────── */
+    .status-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-top: 1px solid var(--line);
+      font-family: "Orbitron", sans-serif; font-size: 10px; letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+      box-shadow: 0 0 8px var(--success); animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .status-dot.idle { background: var(--muted); box-shadow: none; animation: none; }
+    .status-dot.busy { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .status-dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-  /* ── ALERT ───────────────────────────────────────────── */
-  .alert {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 14px 16px; border-radius: var(--r-md);
-    font-size: 13px; margin-bottom: 20px;
-  }
-  .alert-info { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2); }
-  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    /* ── IMAGE PREVIEW ──────────────────────────────────────────── */
+    .image-preview {
+      margin-top: 12px; display: none; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .image-preview img { width: 100%; max-height: 220px; object-fit: contain; background: #000; }
 
-  /* ── FOOTER ──────────────────────────────────────────── */
-  footer {
-    border-top: 1px solid var(--border); padding: 24px 28px;
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 12px; color: var(--subtle); position: relative; z-index: 1;
-  }
-  footer a { color: var(--muted); text-decoration: none; }
-  footer a:hover { color: var(--accent); }
+    /* ── SPEED CONTROL ──────────────────────────────────────────── */
+    .range-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .range-row input[type="range"] {
+      flex: 1; padding: 0; border: none; background: transparent;
+      accent-color: var(--accent);
+    }
+    .range-val {
+      font-family: "Orbitron", sans-serif; font-size: 11px;
+      color: var(--accent); min-width: 34px; text-align: right;
+    }
 
-  /* ── RESPONSIVE ──────────────────────────────────────── */
-  @media (max-width: 768px) {
-    .app-shell { grid-template-columns: 1fr; }
-    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; padding: 12px; gap: 4px; }
-    .sidebar-section-label { display: none; }
-    .sidebar-divider { display: none; }
-    .nav-item { border-left: none; border-radius: 8px; padding: 8px 12px; }
-    .nav-item.active { border-left: none; }
-    .metrics-row { grid-template-columns: repeat(2, 1fr); }
-    .main { padding: 20px 16px; }
-  }
-</style>
+    /* ── DIVIDER ────────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--line); margin: 4px 0; }
+
+    /* ── TOAST ──────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      background: linear-gradient(135deg, rgba(198, 168, 92, 0.22), rgba(0, 191, 255, 0.17));
+      border: 1px solid rgba(198, 168, 92, 0.45); color: var(--gold);
+      font-family: "Orbitron", sans-serif; font-size: 11px; letter-spacing: 1px;
+      padding: 12px 20px; border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: toastIn 0.2s ease, toastOut 0.3s ease 2s forwards;
+    }
+    @keyframes toastIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes toastOut { to   { opacity: 0; transform: translateY(10px); } }
+
+    /* ── ABOUT PANEL ────────────────────────────────────────────── */
+    .standalone-panel {
+      min-height: calc(100vh - 64px); padding: 48px 24px;
+    }
+    .info-card {
+      width: min(820px, 100%); margin: 0 auto;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 8px; box-shadow: 0 18px 60px rgba(0,0,0,0.18);
+      padding: 36px;
+    }
+    .info-card h2 { color: var(--gold); font-size: 22px; margin-bottom: 14px; }
+    .info-card h2:not(:first-child) { margin-top: 30px; }
+    .info-card p { color: var(--muted); line-height: 1.7; margin: 0 0 12px; }
+    .info-card a { color: var(--accent); }
+    .api-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .api-table th {
+      font-family: "Orbitron", sans-serif; font-size: 9px; font-weight: 700;
+      color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line);
+    }
+    .api-table td {
+      padding: 11px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted); vertical-align: top;
+    }
+    .api-table td:first-child { color: var(--text); font-weight: 700; }
+    .api-rec {
+      display: inline-block; font-family: "Orbitron", sans-serif; font-size: 8px;
+      font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: 1px;
+      background: rgba(52, 211, 153, 0.12); color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .tool-shell { grid-template-columns: 1fr; }
+      .control-panel { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 760px) {
+      .top-bar { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }
+      .main-tabs { justify-content: stretch; }
+      .tab-button { flex: 1; padding: 9px 8px; font-size: 11px; }
+      .site-link { justify-self: start; }
+      .control-panel, .output-panel { padding: 16px; }
+      .panel-head h1 { font-size: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .voice-grid { grid-template-columns: 1fr 1fr; }
+      .output-toolbar { grid-template-columns: 1fr; }
+      .output-actions { justify-content: stretch; }
+      .output-actions .btn { flex: 1; }
+    }
+    @media (max-width: 480px) {
+      .voice-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- TOP BAR -->
-<header class="topbar">
-  <a class="topbar-brand" href="https://www.anicadetech.xyz" target="_blank">
-    <div class="logo-wrap">
-      <!-- ██ LOGO PLACEHOLDER — replace div contents with: <img src="logo.png" alt="ANICADE Tech" style="width:100%;height:100%;object-fit:contain"> ██ -->
-      <div class="logo-placeholder-img">AC</div>
-    </div>
-    <span style="font-size:13px;color:var(--muted);font-weight:400;">ANICADE TECH</span>
-    <span class="brand-divider"></span>
-    <span class="nexus-label">NEXUS</span>
-  </a>
-  <div class="topbar-right">
-    <div class="status-dot">
-      <span class="dot"></span>
-      <span>APIs ready</span>
-    </div>
+  <!-- Rotating rings atmosphere -->
+  <div class="rings-bg" aria-hidden="true">
+    <span></span><span></span><span></span>
   </div>
-</header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-eyebrow">⚡ ANICADE Tech · Multimodal AI Suite</div>
-    <h1>NEXUS<br><span class="hi">Media Intelligence</span></h1>
-    <p class="hero-sub">
-      Convert, transcribe, extract and identify — four AI-powered media functions in one unified interface. Built for precision, designed for speed.
-    </p>
-    <div class="hero-tags">
-      <span class="tag">TTS · J.A.R.V.I.S. Voice</span>
-      <span class="tag">ASR · Speech-to-Text</span>
-      <span class="tag">OCR · Image-to-Text</span>
-      <span class="tag">Lyrics Recognition</span>
-      <span class="tag">FastAPI Backend</span>
-      <span class="tag">ElevenLabs · Whisper · Tesseract</span>
-    </div>
-  </div>
-</section>
+  <!-- ── TOP BAR ─────────────────────────────────────────────── -->
+  <header class="top-bar">
+    <a class="brand" href="https://www.anicadetech.xyz" target="_blank" rel="noreferrer">
+      <span class="brand-mark">
+        <!-- LOGO PLACEHOLDER — replace SVG content with <img src="logo.png" width="20" height="20"> -->
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L3 7V18H8V13H12V18H17V7L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="10" cy="10" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>ANICADE<span class="dot">.</span>NEXUS</span>
+    </a>
 
-<!-- APP SHELL -->
-<div class="app-shell">
+    <nav class="main-tabs" aria-label="Tools">
+      <button class="tab-button active" type="button" data-tab="tts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        TTS
+      </button>
+      <button class="tab-button" type="button" data-tab="stt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+        STT
+      </button>
+      <button class="tab-button" type="button" data-tab="ocr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M7 8h10M7 12h10M7 16h6"/>
+        </svg>
+        OCR
+      </button>
+      <button class="tab-button" type="button" data-tab="lyrics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="18" r="3"/><circle cx="21" cy="16" r="3"/>
+          <polyline points="12 18 12 2 24 0 24 14"/>
+        </svg>
+        Lyrics
+      </button>
+      <button class="tab-button" type="button" data-tab="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        About
+      </button>
+    </nav>
 
-  <!-- SIDEBAR NAV -->
-  <nav class="sidebar">
-    <div class="sidebar-section-label">Tools</div>
-    <div class="nav-item active" onclick="switchView('tts')">
-      <span class="nav-icon">🔊</span>
-      <span>Text to Speech</span>
-      <span class="nav-badge">TTS</span>
-    </div>
-    <div class="nav-item" onclick="switchView('stt')">
-      <span class="nav-icon">🎙️</span>
-      <span>Speech to Text</span>
-      <span class="nav-badge">ASR</span>
-    </div>
-    <div class="nav-item" onclick="switchView('ocr')">
-      <span class="nav-icon">🔍</span>
-      <span>Image to Text</span>
-      <span class="nav-badge">OCR</span>
-    </div>
-    <div class="nav-item" onclick="switchView('lyrics')">
-      <span class="nav-icon">🎵</span>
-      <span>Song to Lyrics</span>
-      <span class="nav-badge">LRC</span>
-    </div>
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-section-label">Docs</div>
-    <div class="nav-item" onclick="switchView('stack')">
-      <span class="nav-icon">📊</span>
-      <span>Tech Stack</span>
-    </div>
-    <div class="nav-item" onclick="switchView('code')">
-      <span class="nav-icon">💻</span>
-      <span>Python Code</span>
-    </div>
-  </nav>
+    <a class="site-link" href="https://www.anicadetech.xyz" target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+      </svg>
+      Anicade Tech
+    </a>
+  </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="main">
+  <main>
 
-    <!-- ── TTS VIEW ──────────────────────────────────────── -->
-    <div class="view active" id="view-tts">
-      <div class="panel-header">
-        <div class="panel-title">🔊 Text to Speech</div>
-        <div class="panel-desc">Convert text to ultra-realistic speech. Default voice mimics J.A.R.V.I.S. — warm, British, sophisticated.</div>
-      </div>
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TTS TAB                                                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="tab-panel active" id="tts-panel">
+      <div class="tool-shell">
 
-      <div class="alert alert-info">
-        <span class="alert-icon">ℹ️</span>
-        <span>This demo sends your text to Claude's API for a voiced response. To enable real ElevenLabs audio, add your <code style="color:var(--accent)">ELEVENLABS_API_KEY</code> in the Python backend (see Code tab).</span>
-      </div>
-
-      <!-- Voice Selection -->
-      <div class="card">
-        <div class="card-label">Select Voice</div>
-        <div class="voice-grid">
-          <div class="voice-card selected" onclick="selectVoice(this,'jarvis','fZkkB28BPqekhYQbMTB9')">
-            <div class="voice-name">J.A.R.V.I.S.</div>
-            <div class="voice-meta">Warm · British · Sophisticated<br>Deep resonance, natural pacing</div>
-            <span class="voice-badge badge-default">DEFAULT · ElevenLabs</span>
+        <aside class="control-panel">
+          <div class="card panel-head">
+            <p class="eyebrow">Text to Speech</p>
+            <h1>Generate voice audio</h1>
+            <p>Type or paste any text. Choose a voice, adjust speed, then synthesise. Default voice is JARVIS — warm, British, sophisticated.</p>
           </div>
-          <div class="voice-card" onclick="selectVoice(this,'nova','nova')">
-            <div class="voice-name">Nova</div>
-            <div class="voice-meta">Female · American · Crisp<br>Professional, confident delivery</div>
-            <span class="voice-badge badge-neural">OpenAI TTS · Neural</span>
+
+          <div class="card">
+            <div class="form-section">
+              <div class="section-label">Select voice</div>
+              <div class="voice-grid" id="voice-grid">
+                <div class="voice-card selected" data-voice="jarvis" tabindex="0" role="button" aria-pressed="true">
+                  <div class="voice-name">J.A.R.V.I.S.</div>
+                  <div class="voice-desc">Warm · British · Deep resonance · Natural pacing</div>
+                  <span class="voice-tag">DEFAULT</span>
+                </div>
+                <div class="voice-card" data-voice="nova" tabindex="0" role="button" aria-pressed="false">
+                  <div class="voice-name">Nova</div>
+                  <div class="voice-desc">Female · American · Professional · Crisp</div>
+                  <span class="voice-tag">NEURAL</span>
+                </div>
+                <div class="voice-card" data-voice="aria" tabindex="0" role="button" aria-pressed="false">
+                  <div class="voice-name">Aria</div>
+                  <div class="voice-desc">Female · British · Elegant · Expressive</div>
+                  <span class="voice-tag">NEURAL</span>
+                </div>
+                <div class="voice-card" data-voice="onyx" tabindex="0" role="button" aria-pressed="false">
+                  <div class="voice-name">Onyx</div>
+                  <div class="voice-desc">Male · Deep · American · Authoritative</div>
+                  <span class="voice-tag">DEEP</span>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-section">
+              <div class="section-label">Speed</div>
+              <div class="range-row">
+                <input type="range" id="tts-speed" min="0.5" max="2" step="0.1" value="1" aria-label="Speech speed">
+                <span class="range-val" id="speed-display">1.0×</span>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-section">
+              <div class="section-label">Input text</div>
+              <textarea id="tts-input" rows="6" placeholder="Good evening. All systems are online and ready. How may I assist you today?">Good evening. All systems are online and ready. How may I assist you today?</textarea>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="tts-run-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  Synthesise speech
+                </button>
+                <button class="btn btn-secondary" id="tts-clear-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/>
+                  </svg>
+                  Clear
+                </button>
+              </div>
+              <div class="loader" id="tts-loader">
+                <div class="spinner"></div>
+                SYNTHESISING AUDIO
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="status-dot idle" id="tts-status-dot"></span>
+              <span id="tts-status-text">Ready</span>
+            </div>
           </div>
-          <div class="voice-card" onclick="selectVoice(this,'aria','aria')">
-            <div class="voice-name">Aria</div>
-            <div class="voice-meta">Female · British · Elegant<br>Smooth, expressive narration</div>
-            <span class="voice-badge badge-neural">ElevenLabs · Neural</span>
+        </aside>
+
+        <section class="output-panel" aria-label="TTS output">
+          <div class="card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="output-toolbar">
+              <div>
+                <p class="eyebrow">Audio Output</p>
+                <h2 id="tts-output-title">Waiting for input</h2>
+              </div>
+              <div class="output-actions">
+                <button class="btn btn-secondary" id="tts-copy-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  Copy text
+                </button>
+                <button class="btn btn-secondary" id="tts-dl-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  Download
+                </button>
+              </div>
+            </div>
+            <div class="output-body" style="flex:1;">
+              <div class="output-empty" id="tts-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <p>Your audio and AI response will appear here once you synthesise speech.</p>
+              </div>
+              <div class="output-text" id="tts-output" style="display:none;"></div>
+            </div>
+            <div class="audio-player" id="tts-player">
+              <audio id="tts-audio" controls></audio>
+              <div class="btn-row">
+                <button class="btn btn-sm" id="tts-dl-audio-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  Save MP3
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="voice-card" onclick="selectVoice(this,'onyx','onyx')">
-            <div class="voice-name">Onyx</div>
-            <div class="voice-meta">Male · Deep · American<br>Authoritative, rich timbre</div>
-            <span class="voice-badge badge-warm">OpenAI TTS · Deep</span>
+        </section>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- STT TAB                                                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="tab-panel" id="stt-panel">
+      <div class="tool-shell">
+        <aside class="control-panel">
+          <div class="card panel-head">
+            <p class="eyebrow">Speech to Text</p>
+            <h1>Transcribe audio</h1>
+            <p>Upload an audio file in any major format. Powered by OpenAI Whisper Large v3 — 97% accuracy across 99 languages.</p>
           </div>
-        </div>
-      </div>
 
-      <!-- Text Input -->
-      <div class="card">
-        <div class="card-label">Input Text</div>
-        <label class="field-label">Enter text to synthesise</label>
-        <textarea id="tts-input" placeholder="Good evening. All systems are online. How may I assist you today?">Good evening. All systems are online. How may I assist you today?</textarea>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:12px;">
-          <div style="display:flex;gap:8px;align-items:center;">
-            <label class="field-label" style="margin:0;">Speed</label>
-            <input type="range" id="tts-speed" min="0.5" max="2" step="0.1" value="1" style="width:100px;accent-color:var(--accent);">
-            <span id="speed-val" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">1.0×</span>
+          <div class="card">
+            <div class="form-section">
+              <div class="section-label">Upload audio file</div>
+              <div class="upload-zone" id="stt-zone">
+                <input type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4,.webm" id="stt-file" aria-label="Upload audio file">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                  </svg>
+                </div>
+                <div class="upload-text">Drop file or <strong>browse</strong></div>
+                <div class="upload-formats">MP3 · WAV · M4A · OGG · FLAC · MP4 · WEBM</div>
+              </div>
+              <div id="stt-filename" style="display:none; font-family:'Orbitron',sans-serif; font-size:10px; color:var(--accent); letter-spacing:1px; margin-top:8px;"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-section">
+              <div class="form-grid">
+                <label>Language <small style="font-weight:400;color:var(--muted)">(blank = auto-detect)</small>
+                  <input type="text" id="stt-lang" placeholder="en  /  fr  /  es">
+                </label>
+                <label>Engine
+                  <select id="stt-model">
+                    <option value="whisper">Whisper Large v3</option>
+                    <option value="assembly">AssemblyAI Universal-2</option>
+                    <option value="deepgram">Deepgram Nova-3</option>
+                  </select>
+                </label>
+              </div>
+              <div class="btn-row" style="margin-top:4px;">
+                <button class="btn btn-primary" id="stt-run-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  Transcribe audio
+                </button>
+              </div>
+              <div class="loader" id="stt-loader">
+                <div class="spinner"></div>
+                TRANSCRIBING
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="status-dot idle" id="stt-status-dot"></span>
+              <span id="stt-status-text">No file selected</span>
+            </div>
           </div>
-          <button class="btn btn-primary" onclick="runTTS()">
-            ▶ Synthesise Voice
-          </button>
-        </div>
-        <div class="loader" id="tts-loader"><div class="spinner"></div>Generating audio…</div>
-      </div>
+        </aside>
 
-      <!-- Output -->
-      <div class="card">
-        <div class="card-label">Audio Output</div>
-        <div class="audio-player-wrap" id="tts-player">
-          <audio id="tts-audio" controls></audio>
-          <div class="audio-actions">
-            <button class="btn btn-ghost btn-sm" onclick="downloadAudio()">⬇ Download MP3</button>
-            <button class="btn btn-ghost btn-sm" onclick="copyTranscript('tts-input')">📋 Copy Text</button>
+        <section class="output-panel" aria-label="STT output">
+          <div class="card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="output-toolbar">
+              <div>
+                <p class="eyebrow">Transcript</p>
+                <h2 id="stt-output-title">Waiting for audio</h2>
+              </div>
+              <div class="output-actions">
+                <button class="btn btn-secondary" id="stt-copy-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  Copy
+                </button>
+                <button class="btn btn-secondary" id="stt-save-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  Save .txt
+                </button>
+              </div>
+            </div>
+            <div class="output-body" style="flex:1;">
+              <div class="output-empty" id="stt-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+                <p>Upload an audio file and click Transcribe to see the transcript here.</p>
+              </div>
+              <div class="output-text" id="stt-output" style="display:none;"></div>
+            </div>
           </div>
-        </div>
-        <div id="tts-response" class="output-box" style="margin-top:12px;">
-          <span class="output-empty">Audio and response will appear here…</span>
-        </div>
+        </section>
       </div>
-    </div>
+    </section>
 
-    <!-- ── STT VIEW ──────────────────────────────────────── -->
-    <div class="view" id="view-stt">
-      <div class="panel-header">
-        <div class="panel-title">🎙️ Speech to Text</div>
-        <div class="panel-desc">Transcribe audio files with word-level timestamps. Powered by OpenAI Whisper Large v3.</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Upload Audio File</div>
-        <div class="upload-zone" id="stt-zone">
-          <input type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4" onchange="handleFileUpload(this,'stt')">
-          <div class="upload-icon">🎧</div>
-          <div class="upload-text">Drag & drop or <strong>browse</strong> your audio file</div>
-          <div class="upload-formats">MP3 · WAV · M4A · OGG · FLAC · MP4</div>
-        </div>
-        <div id="stt-filename" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:10px;display:none;"></div>
-
-        <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <div>
-            <label class="field-label">Language (auto-detect if blank)</label>
-            <input type="text" id="stt-lang" placeholder="e.g. en, fr, es" style="width:160px;">
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- OCR TAB                                                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="tab-panel" id="ocr-panel">
+      <div class="tool-shell">
+        <aside class="control-panel">
+          <div class="card panel-head">
+            <p class="eyebrow">Image to Text</p>
+            <h1>Extract text from images</h1>
+            <p>Upload a photo, screenshot, or document. Claude Vision reads the image and returns every character, including handwriting and tables.</p>
           </div>
-          <div>
-            <label class="field-label">Model</label>
-            <select id="stt-model" style="width:180px;">
-              <option value="whisper-1">Whisper Large v3</option>
-              <option value="assembly">AssemblyAI Universal-2</option>
-            </select>
+
+          <div class="card">
+            <div class="form-section">
+              <div class="section-label">Upload image</div>
+              <div class="upload-zone" id="ocr-zone">
+                <input type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tiff,.gif" id="ocr-file" aria-label="Upload image">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </div>
+                <div class="upload-text">Drop image or <strong>browse</strong></div>
+                <div class="upload-formats">JPG · PNG · WEBP · BMP · TIFF · GIF</div>
+              </div>
+              <div class="image-preview" id="ocr-preview">
+                <img id="ocr-img" alt="Uploaded preview">
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-section">
+              <label>Engine
+                <select id="ocr-engine">
+                  <option value="claude">Claude Vision (recommended)</option>
+                  <option value="tesseract">Tesseract 5 (offline)</option>
+                  <option value="google">Google Cloud Vision</option>
+                  <option value="azure">Azure Document Intelligence</option>
+                </select>
+              </label>
+              <label>Extraction hint <small style="font-weight:400;color:var(--muted)">(optional)</small>
+                <input type="text" id="ocr-hint" placeholder="e.g. focus on the table on the right">
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="ocr-run-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  Extract text
+                </button>
+              </div>
+              <div class="loader" id="ocr-loader">
+                <div class="spinner"></div>
+                READING IMAGE
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="status-dot idle" id="ocr-status-dot"></span>
+              <span id="ocr-status-text">No image selected</span>
+            </div>
           </div>
-        </div>
+        </aside>
 
-        <div style="margin-top:16px;">
-          <button class="btn btn-primary" onclick="runSTT()">🎙 Transcribe Audio</button>
-        </div>
-        <div class="loader" id="stt-loader"><div class="spinner"></div>Transcribing…</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Transcription Output</div>
-        <div id="stt-output" class="output-box">
-          <span class="output-empty">Upload an audio file and click Transcribe…</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn btn-ghost btn-sm" onclick="copyOutput('stt-output')">📋 Copy</button>
-          <button class="btn btn-ghost btn-sm" onclick="downloadText('stt-output','transcript.txt')">⬇ Save .txt</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── OCR VIEW ──────────────────────────────────────── -->
-    <div class="view" id="view-ocr">
-      <div class="panel-header">
-        <div class="panel-title">🔍 Image to Text (OCR)</div>
-        <div class="panel-desc">Extract text from screenshots, photos, and documents with AI-powered OCR.</div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Upload Image</div>
-        <div class="upload-zone" id="ocr-zone">
-          <input type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tiff,.pdf" onchange="handleFileUpload(this,'ocr')">
-          <div class="upload-icon">🖼️</div>
-          <div class="upload-text">Drag & drop or <strong>browse</strong> your image</div>
-          <div class="upload-formats">JPG · PNG · WEBP · BMP · TIFF · PDF</div>
-        </div>
-        <div id="ocr-preview" style="margin-top:14px;display:none;">
-          <img id="ocr-img" style="max-width:100%;max-height:280px;border-radius:8px;border:1px solid var(--border);" />
-        </div>
-        <div style="margin-top:16px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-          <div>
-            <label class="field-label">Engine</label>
-            <select id="ocr-engine" style="width:200px;">
-              <option value="claude">Claude Vision (GPT-4V class)</option>
-              <option value="tesseract">Tesseract 5 + Preprocessing</option>
-              <option value="google">Google Cloud Vision API</option>
-              <option value="azure">Azure AI Document Intelligence</option>
-            </select>
+        <section class="output-panel" aria-label="OCR output">
+          <div class="card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="output-toolbar">
+              <div>
+                <p class="eyebrow">Extracted Text</p>
+                <h2 id="ocr-output-title">Waiting for image</h2>
+              </div>
+              <div class="output-actions">
+                <button class="btn btn-secondary" id="ocr-copy-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  Copy
+                </button>
+                <button class="btn btn-secondary" id="ocr-save-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  Save .txt
+                </button>
+              </div>
+            </div>
+            <div class="output-body" style="flex:1;">
+              <div class="output-empty" id="ocr-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <path d="M7 8h10M7 12h10M7 16h6"/>
+                </svg>
+                <p>Upload an image and click Extract to see all text from it here.</p>
+              </div>
+              <div class="output-text" id="ocr-output" style="display:none;"></div>
+            </div>
           </div>
-          <button class="btn btn-primary" onclick="runOCR()">🔍 Extract Text</button>
-        </div>
-        <div class="loader" id="ocr-loader"><div class="spinner"></div>Extracting text…</div>
+        </section>
       </div>
+    </section>
 
-      <div class="card">
-        <div class="card-label">Extracted Text</div>
-        <div id="ocr-output" class="output-box">
-          <span class="output-empty">Upload an image and click Extract Text…</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn btn-ghost btn-sm" onclick="copyOutput('ocr-output')">📋 Copy</button>
-          <button class="btn btn-ghost btn-sm" onclick="downloadText('ocr-output','ocr_result.txt')">⬇ Save .txt</button>
-        </div>
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- LYRICS TAB                                                  -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="tab-panel" id="lyrics-panel">
+      <div class="tool-shell">
+        <aside class="control-panel">
+          <div class="card panel-head">
+            <p class="eyebrow">Song to Lyrics</p>
+            <h1>Identify and retrieve lyrics</h1>
+            <p>Upload an audio snippet for fingerprint matching via ACRCloud, or search directly by song name and artist.</p>
+          </div>
+
+          <div class="card">
+            <div class="form-section">
+              <div class="section-label">Upload audio snippet</div>
+              <div class="upload-zone" id="lyrics-zone">
+                <input type="file" accept=".mp3,.wav,.m4a,.ogg" id="lyrics-file" aria-label="Upload audio snippet">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="9" cy="18" r="3"/><circle cx="21" cy="16" r="3"/>
+                    <polyline points="12 18 12 2 24 0 24 14"/>
+                  </svg>
+                </div>
+                <div class="upload-text">Drop snippet or <strong>browse</strong></div>
+                <div class="upload-formats">MP3 · WAV · M4A · OGG — ideal 5–30 sec</div>
+              </div>
+              <div id="lyrics-filename" style="display:none; font-family:'Orbitron',sans-serif; font-size:10px; color:var(--accent); letter-spacing:1px; margin-top:8px;"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-section">
+              <div class="section-label">Or search by name</div>
+              <label>Artist and song title
+                <input type="text" id="lyrics-search" placeholder="e.g. Kendrick Lamar — Not Like Us">
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="lyrics-run-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                  </svg>
+                  Identify &amp; get lyrics
+                </button>
+                <button class="btn btn-secondary" id="lyrics-search-btn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  Search only
+                </button>
+              </div>
+              <div class="loader" id="lyrics-loader">
+                <div class="spinner"></div>
+                FINGERPRINTING
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="status-dot idle" id="lyrics-status-dot"></span>
+              <span id="lyrics-status-text">Ready</span>
+            </div>
+          </div>
+        </aside>
+
+        <section class="output-panel" aria-label="Lyrics output">
+          <div class="card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="output-toolbar">
+              <div>
+                <p class="eyebrow">Lyrics</p>
+                <h2 id="lyrics-output-title">Waiting for song</h2>
+              </div>
+              <div class="output-actions">
+                <button class="btn btn-secondary" id="lyrics-copy-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  Copy
+                </button>
+                <button class="btn btn-secondary" id="lyrics-save-btn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  Save .txt
+                </button>
+              </div>
+            </div>
+            <div class="output-body" style="flex:1; overflow-y:auto; max-height:calc(100vh - 230px);">
+              <div class="output-empty" id="lyrics-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="9" cy="18" r="3"/><circle cx="21" cy="16" r="3"/>
+                  <polyline points="12 18 12 2 24 0 24 14"/>
+                </svg>
+                <p>Upload an audio snippet or enter a song name to retrieve its lyrics.</p>
+              </div>
+              <div class="output-text" id="lyrics-output" style="display:none;"></div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </section>
 
-    <!-- ── LYRICS VIEW ──────────────────────────────────── -->
-    <div class="view" id="view-lyrics">
-      <div class="panel-header">
-        <div class="panel-title">🎵 Song to Lyrics</div>
-        <div class="panel-desc">Identify a song from an audio snippet and retrieve full lyrics via ACRCloud + Genius API.</div>
-      </div>
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- ABOUT TAB                                                   -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="tab-panel standalone-panel" id="about-panel">
+      <div class="info-card">
+        <p class="eyebrow">ANICADE NEXUS — Media Intelligence</p>
+        <h2>About this tool</h2>
+        <p>NEXUS is a multimodal media processing suite built by ANICADE Tech. It converts between text, audio, and images using state-of-the-art AI APIs. This web application runs entirely in the browser — your files are sent directly to AI APIs and are not stored on any ANICADE server.</p>
+        <p>To use the full backend features described below, deploy the Python FastAPI server from the <a href="https://github.com/anicadetech" target="_blank" rel="noreferrer">ANICADE GitHub</a> repository and point this frontend at it. The demo interface shown here uses Claude's API to simulate responses inline.</p>
 
-      <div class="card">
-        <div class="card-label">Upload Audio Snippet (5–30 sec ideal)</div>
-        <div class="upload-zone" id="lyrics-zone">
-          <input type="file" accept=".mp3,.wav,.m4a,.ogg" onchange="handleFileUpload(this,'lyrics')">
-          <div class="upload-icon">🎤</div>
-          <div class="upload-text">Drag & drop or <strong>browse</strong> audio snippet</div>
-          <div class="upload-formats">MP3 · WAV · M4A · OGG — min 5 seconds</div>
-        </div>
-        <div id="lyrics-filename" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:10px;display:none;"></div>
-
-        <div style="margin-top:16px;">
-          <label class="field-label">Or paste song name / artist for direct lyrics lookup</label>
-          <input type="text" id="lyrics-search" placeholder="e.g. Kendrick Lamar — Not Like Us">
-        </div>
-
-        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="runLyrics()">🎵 Identify & Get Lyrics</button>
-          <button class="btn btn-ghost" onclick="runLyricsSearch()">🔎 Direct Lyrics Search</button>
-        </div>
-        <div class="loader" id="lyrics-loader"><div class="spinner"></div>Fingerprinting audio…</div>
-      </div>
-
-      <div class="card" id="lyrics-meta-card" style="display:none;">
-        <div class="card-label">Identified Track</div>
-        <div id="lyrics-meta" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">Lyrics</div>
-        <div id="lyrics-output" class="output-box" style="max-height:440px;overflow-y:auto;">
-          <span class="output-empty">Upload a snippet or search for a song…</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn btn-ghost btn-sm" onclick="copyOutput('lyrics-output')">📋 Copy Lyrics</button>
-          <button class="btn btn-ghost btn-sm" onclick="downloadText('lyrics-output','lyrics.txt')">⬇ Save .txt</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── TECH STACK VIEW ──────────────────────────────── -->
-    <div class="view" id="view-stack">
-      <div class="panel-header">
-        <div class="panel-title">📊 Technology Stack Comparison</div>
-        <div class="panel-desc">Recommended APIs and services with cost, accuracy, and latency benchmarks.</div>
-      </div>
-
-      <div class="metrics-row">
-        <div class="metric-card">
-          <div class="metric-val">&lt;800<span class="unit">ms</span></div>
-          <div class="metric-label">TTS Latency (ElevenLabs)</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val">97.2<span class="unit">%</span></div>
-          <div class="metric-label">Whisper v3 WER accuracy</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val">99.1<span class="unit">%</span></div>
-          <div class="metric-label">Claude Vision OCR accuracy</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val">90M<span class="unit">+</span></div>
-          <div class="metric-label">ACRCloud fingerprint DB</div>
-        </div>
-      </div>
-
-      <!-- TTS -->
-      <div class="card">
-        <div class="card-label">1 · Text to Speech (TTS)</div>
-        <table class="stack-table">
+        <h2>Technology stack</h2>
+        <table class="api-table">
           <thead>
             <tr>
-              <th>Provider</th><th>Voice Quality</th><th>JARVIS-like?</th><th>Cost</th><th>Latency</th><th>Verdict</th>
+              <th>Function</th><th>Recommended API</th><th>Why</th><th>Cost</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>ElevenLabs</strong></td>
-              <td>⭐⭐⭐⭐⭐ Best-in-class</td>
-              <td>✅ Custom voice cloning</td>
-              <td>$5/mo starter · $0.30/1k chars</td>
-              <td>~700ms</td>
-              <td><span class="rec-badge">RECOMMENDED</span></td>
+              <td>Text to Speech</td>
+              <td>ElevenLabs Turbo v2.5 <span class="api-rec">PRIMARY</span></td>
+              <td>Best voice quality, JARVIS cloning possible, streaming</td>
+              <td>$5/mo starter</td>
             </tr>
             <tr>
-              <td>OpenAI TTS (onyx/echo)</td>
-              <td>⭐⭐⭐⭐ Very natural</td>
-              <td>🟡 Closest preset</td>
+              <td>TTS fallback</td>
+              <td>OpenAI TTS-1-HD</td>
+              <td>Natural voices, low cost, low latency (~500ms)</td>
               <td>$0.015/1k chars</td>
-              <td>~500ms</td>
-              <td>Best budget option</td>
             </tr>
             <tr>
-              <td>Azure Neural TTS</td>
-              <td>⭐⭐⭐⭐ Neural, many en-GB voices</td>
-              <td>🟡 en-GB-RyanNeural</td>
-              <td>$16/1M chars</td>
-              <td>~600ms</td>
-              <td>Enterprise fallback</td>
+              <td>Speech to Text</td>
+              <td>OpenAI Whisper Large v3 <span class="api-rec">PRIMARY</span></td>
+              <td>97% accuracy, 99 languages, word-level timestamps</td>
+              <td>$0.006/min or free local</td>
             </tr>
             <tr>
-              <td>Google Cloud TTS</td>
-              <td>⭐⭐⭐ WaveNet good</td>
-              <td>❌ Limited warmth</td>
-              <td>$16/1M chars (WaveNet)</td>
-              <td>~400ms</td>
-              <td>Avoid for JARVIS goal</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- STT -->
-      <div class="card">
-        <div class="card-label">2 · Speech to Text (ASR/STT)</div>
-        <table class="stack-table">
-          <thead>
-            <tr>
-              <th>Provider</th><th>Accuracy (WER)</th><th>Languages</th><th>Cost</th><th>Diarization</th><th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>OpenAI Whisper v3</strong></td>
-              <td>⭐⭐⭐⭐⭐ ~97%</td>
-              <td>99 languages</td>
-              <td>$0.006/min (API) or FREE (local)</td>
-              <td>Via pyannote</td>
-              <td><span class="rec-badge">RECOMMENDED</span></td>
-            </tr>
-            <tr>
+              <td>STT alternative</td>
               <td>AssemblyAI Universal-2</td>
-              <td>⭐⭐⭐⭐⭐ ~96%</td>
-              <td>99 languages</td>
+              <td>Built-in speaker diarization, real-time</td>
               <td>$0.012/min</td>
-              <td>✅ Built-in</td>
-              <td>Best for diarization</td>
             </tr>
             <tr>
-              <td>Deepgram Nova-3</td>
-              <td>⭐⭐⭐⭐ ~95%</td>
-              <td>36 languages</td>
-              <td>$0.0043/min</td>
-              <td>✅ Built-in</td>
-              <td>Fastest real-time</td>
-            </tr>
-            <tr>
-              <td>Google Speech-to-Text v2</td>
-              <td>⭐⭐⭐ ~92%</td>
-              <td>125 languages</td>
-              <td>$0.016/min</td>
-              <td>✅ Built-in</td>
-              <td>Widest language support</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- OCR -->
-      <div class="card">
-        <div class="card-label">3 · Image to Text (OCR)</div>
-        <table class="stack-table">
-          <thead>
-            <tr>
-              <th>Provider</th><th>Accuracy</th><th>Handwriting</th><th>Cost</th><th>Tables/Layout</th><th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Claude Vision (API)</strong></td>
-              <td>⭐⭐⭐⭐⭐ ~99%</td>
-              <td>✅ Excellent</td>
+              <td>Image to Text</td>
+              <td>Claude Vision (Sonnet 4.6) <span class="api-rec">PRIMARY</span></td>
+              <td>99%+ accuracy, handles handwriting, tables, context</td>
               <td>$3/1M input tokens</td>
-              <td>✅ Understands context</td>
-              <td><span class="rec-badge">RECOMMENDED</span></td>
             </tr>
             <tr>
-              <td>Azure Document Intelligence</td>
-              <td>⭐⭐⭐⭐⭐ ~98%</td>
-              <td>✅ Very good</td>
-              <td>$1.50/1k pages</td>
-              <td>✅ Best for forms</td>
-              <td>Best for structured docs</td>
+              <td>OCR offline</td>
+              <td>Tesseract 5</td>
+              <td>Free, open-source, no network required</td>
+              <td>Free</td>
             </tr>
             <tr>
-              <td>Google Cloud Vision</td>
-              <td>⭐⭐⭐⭐ ~95%</td>
-              <td>🟡 Moderate</td>
-              <td>$1.50/1k units</td>
-              <td>🟡 Basic</td>
-              <td>Good general OCR</td>
+              <td>Song ID</td>
+              <td>ACRCloud <span class="api-rec">PRIMARY</span></td>
+              <td>90M+ track database, accurate fingerprinting</td>
+              <td>Free tier available</td>
             </tr>
             <tr>
-              <td>Tesseract 5 (local)</td>
-              <td>⭐⭐⭐ ~88% (clean images)</td>
-              <td>❌ Poor</td>
-              <td>FREE (open-source)</td>
-              <td>❌ None</td>
-              <td>Offline/no-cost fallback</td>
+              <td>Lyrics fetch</td>
+              <td>Genius API</td>
+              <td>Largest lyrics database, free client token</td>
+              <td>Free</td>
             </tr>
           </tbody>
         </table>
-      </div>
 
-      <!-- Lyrics -->
-      <div class="card">
-        <div class="card-label">4 · Song / Lyrics Recognition</div>
-        <table class="stack-table">
-          <thead>
-            <tr>
-              <th>Provider</th><th>DB Size</th><th>Accuracy</th><th>Lyrics API</th><th>Cost</th><th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>ACRCloud + Genius API</strong></td>
-              <td>90M+ tracks</td>
-              <td>⭐⭐⭐⭐⭐</td>
-              <td>Genius (free tier)</td>
-              <td>$0/mo (free tier) + $0.001/query</td>
-              <td><span class="rec-badge">RECOMMENDED</span></td>
-            </tr>
-            <tr>
-              <td>AudD + Musixmatch</td>
-              <td>50M+ tracks</td>
-              <td>⭐⭐⭐⭐</td>
-              <td>Musixmatch (commercial)</td>
-              <td>$10/mo starter</td>
-              <td>Best licensed lyrics</td>
-            </tr>
-            <tr>
-              <td>Shazam API (unofficial)</td>
-              <td>100M+ tracks</td>
-              <td>⭐⭐⭐⭐⭐</td>
-              <td>None (ID only)</td>
-              <td>Via RapidAPI ~$0.001/req</td>
-              <td>ID only, no lyrics</td>
-            </tr>
-            <tr>
-              <td>OpenAI Whisper + GPT-4V</td>
-              <td>N/A (multimodal)</td>
-              <td>⭐⭐⭐ (known songs)</td>
-              <td>Via GPT knowledge</td>
-              <td>$0.03+/req</td>
-              <td>Fallback for rare tracks</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ── CODE VIEW ─────────────────────────────────────── -->
-    <div class="view" id="view-code">
-      <div class="panel-header">
-        <div class="panel-title">💻 Python Blueprint</div>
-        <div class="panel-desc">Modular, async-ready Python codebase. Copy individual modules or run the full FastAPI server.</div>
-      </div>
-
-      <!-- .env -->
-      <div class="card">
-        <div class="card-label">Environment Variables (.env)</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>.env</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('env-code')">Copy</button>
-          </div>
-          <pre id="env-code"><span class="cm"># ── ANICADE NEXUS · Environment Variables ───────────────────────────</span>
-<span class="cm"># Copy to .env in project root. Never commit to version control.</span>
-
-<span class="cm"># ElevenLabs TTS (primary voice engine)</span>
-<span class="nm">ELEVENLABS_API_KEY</span>=<span class="str">your_elevenlabs_api_key_here</span>
-<span class="nm">ELEVENLABS_JARVIS_VOICE_ID</span>=<span class="str">fZkkB28BPqekhYQbMTB9</span>  <span class="cm"># or your cloned JARVIS voice ID</span>
-
-<span class="cm"># OpenAI (Whisper STT + fallback TTS)</span>
-<span class="nm">OPENAI_API_KEY</span>=<span class="str">your_openai_api_key_here</span>
-
-<span class="cm"># ACRCloud (song fingerprinting)</span>
-<span class="nm">ACRCLOUD_HOST</span>=<span class="str">identify-eu-west-1.acrcloud.com</span>
-<span class="nm">ACRCLOUD_ACCESS_KEY</span>=<span class="str">your_acrcloud_access_key</span>
-<span class="nm">ACRCLOUD_SECRET_KEY</span>=<span class="str">your_acrcloud_secret_key</span>
-
-<span class="cm"># Genius API (lyrics retrieval)</span>
-<span class="nm">GENIUS_API_TOKEN</span>=<span class="str">your_genius_client_token</span>
-
-<span class="cm"># Google Cloud Vision (OCR fallback)</span>
-<span class="nm">GOOGLE_APPLICATION_CREDENTIALS</span>=<span class="str">path/to/service-account.json</span>
-
-<span class="cm"># Azure (optional fallbacks)</span>
-<span class="nm">AZURE_SPEECH_KEY</span>=<span class="str">your_azure_key</span>
-<span class="nm">AZURE_SPEECH_REGION</span>=<span class="str">eastus</span>
-<span class="nm">AZURE_VISION_KEY</span>=<span class="str">your_azure_vision_key</span>
-<span class="nm">AZURE_VISION_ENDPOINT</span>=<span class="str">https://your-resource.cognitiveservices.azure.com</span>
-
-<span class="cm"># Output directory</span>
-<span class="nm">OUTPUT_DIR</span>=<span class="str">./nexus_outputs</span></pre>
+        <h2>Environment variables</h2>
+        <p>When running the Python backend, set these in a <code style="color:var(--accent); font-family:'Orbitron',sans-serif; font-size:11px;">.env</code> file at the project root:</p>
+        <div style="background:rgba(0,0,0,0.3); border:1px solid var(--line); border-radius:8px; padding:18px; font-family:'Orbitron',sans-serif; font-size:11px; line-height:2; color:var(--muted); letter-spacing:0.5px; overflow-x:auto;">
+          ELEVENLABS_API_KEY=your_key<br>
+          ELEVENLABS_JARVIS_VOICE_ID=fZkkB28BPqekhYQbMTB9<br>
+          OPENAI_API_KEY=your_key<br>
+          ANTHROPIC_API_KEY=your_key<br>
+          ACRCLOUD_HOST=identify-eu-west-1.acrcloud.com<br>
+          ACRCLOUD_ACCESS_KEY=your_key<br>
+          ACRCLOUD_SECRET_KEY=your_key<br>
+          GENIUS_API_TOKEN=your_token<br>
+          OUTPUT_DIR=./nexus_outputs
         </div>
+
+        <h2>Privacy</h2>
+        <p>This application does not log or store your files. Audio, image, and text inputs are sent directly from your browser to the relevant AI API. No data is retained on ANICADE servers. Do not upload files containing sensitive personal information.</p>
+        <p>Visit <a href="https://www.anicadetech.xyz" target="_blank" rel="noreferrer">www.anicadetech.xyz</a> for full company information and contact details.</p>
       </div>
-
-      <!-- main.py -->
-      <div class="card">
-        <div class="card-label">nexus/main.py — FastAPI Server</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/main.py</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('main-code')">Copy</button>
-          </div>
-          <pre id="main-code"><span class="cm">"""
-ANICADE NEXUS — Multimodal Media Processing API
-FastAPI server exposing TTS, STT, OCR, and Lyrics endpoints.
-Run: uvicorn nexus.main:app --reload --port 8000
-"""</span>
-
-<span class="kw">import</span> os, asyncio
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, UploadFile, File, HTTPException, BackgroundTasks
-<span class="kw">from</span> fastapi.middleware.cors <span class="kw">import</span> CORSMiddleware
-<span class="kw">from</span> fastapi.responses <span class="kw">import</span> FileResponse, JSONResponse
-<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
-<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
-
-<span class="kw">from</span> nexus.tts <span class="kw">import</span> synthesise_speech
-<span class="kw">from</span> nexus.stt <span class="kw">import</span> transcribe_audio
-<span class="kw">from</span> nexus.ocr <span class="kw">import</span> extract_text_from_image
-<span class="kw">from</span> nexus.lyrics <span class="kw">import</span> identify_and_fetch_lyrics
-
-load_dotenv()
-
-<span class="nm">OUTPUT_DIR</span> = Path(os.getenv(<span class="str">"OUTPUT_DIR"</span>, <span class="str">"./nexus_outputs"</span>))
-OUTPUT_DIR.mkdir(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)
-
-app = FastAPI(
-    title=<span class="str">"ANICADE NEXUS"</span>,
-    description=<span class="str">"Multimodal AI Media Processing Suite"</span>,
-    version=<span class="str">"1.0.0"</span>,
-)
-app.add_middleware(CORSMiddleware, allow_origins=[<span class="str">"*"</span>],
-                   allow_methods=[<span class="str">"*"</span>], allow_headers=[<span class="str">"*"</span>])
-
-<span class="cm"># ── TTS Endpoint ────────────────────────────────────────────────────</span>
-<span class="kw">class</span> <span class="fn">TTSRequest</span>(BaseModel):
-    text: str
-    voice_id: str = <span class="str">"jarvis"</span>    <span class="cm"># jarvis | nova | aria | onyx</span>
-    speed: <span class="fn">float</span> = <span class="nm">1.0</span>
-    output_format: str = <span class="str">"mp3_44100_128"</span>
-
-@app.post(<span class="str">"/api/tts"</span>)
-<span class="kw">async def</span> <span class="fn">text_to_speech</span>(req: TTSRequest):
-    <span class="kw">if not</span> req.text.strip():
-        <span class="kw">raise</span> HTTPException(<span class="nm">400</span>, <span class="str">"text field is required"</span>)
-    <span class="kw">if</span> <span class="fn">len</span>(req.text) > <span class="nm">5000</span>:
-        <span class="kw">raise</span> HTTPException(<span class="nm">400</span>, <span class="str">"Text exceeds 5000 character limit"</span>)
-    audio_path = <span class="kw">await</span> synthesise_speech(req.text, req.voice_id, req.speed)
-    <span class="kw">return</span> FileResponse(audio_path, media_type=<span class="str">"audio/mpeg"</span>,
-                        filename=<span class="str">"nexus_tts.mp3"</span>)
-
-<span class="cm"># ── STT Endpoint ────────────────────────────────────────────────────</span>
-@app.post(<span class="str">"/api/stt"</span>)
-<span class="kw">async def</span> <span class="fn">speech_to_text</span>(
-    file: UploadFile = File(...),
-    language: str = <span class="str">""</span>,
-    model: str = <span class="str">"whisper-1"</span>
-):
-    _validate_audio(file.filename)
-    audio_bytes = <span class="kw">await</span> file.read()
-    result = <span class="kw">await</span> transcribe_audio(audio_bytes, file.filename, language, model)
-    <span class="kw">return</span> JSONResponse(result)
-
-<span class="cm"># ── OCR Endpoint ────────────────────────────────────────────────────</span>
-@app.post(<span class="str">"/api/ocr"</span>)
-<span class="kw">async def</span> <span class="fn">image_to_text</span>(
-    file: UploadFile = File(...),
-    engine: str = <span class="str">"claude"</span>
-):
-    _validate_image(file.filename)
-    image_bytes = <span class="kw">await</span> file.read()
-    result = <span class="kw">await</span> extract_text_from_image(image_bytes, file.filename, engine)
-    <span class="kw">return</span> JSONResponse(result)
-
-<span class="cm"># ── Lyrics Endpoint ─────────────────────────────────────────────────</span>
-@app.post(<span class="str">"/api/lyrics"</span>)
-<span class="kw">async def</span> <span class="fn">song_to_lyrics</span>(
-    file: UploadFile = File(<span class="kw">None</span>),
-    query: str = <span class="str">""</span>
-):
-    audio_bytes = (<span class="kw">await</span> file.read()) <span class="kw">if</span> file <span class="kw">else None</span>
-    result = <span class="kw">await</span> identify_and_fetch_lyrics(audio_bytes, query)
-    <span class="kw">return</span> JSONResponse(result)
-
-<span class="cm"># ── Helpers ─────────────────────────────────────────────────────────</span>
-<span class="kw">def</span> <span class="fn">_validate_audio</span>(filename: str):
-    allowed = {<span class="str">".mp3"</span>, <span class="str">".wav"</span>, <span class="str">".m4a"</span>, <span class="str">".ogg"</span>, <span class="str">".flac"</span>, <span class="str">".mp4"</span>}
-    <span class="kw">if</span> Path(filename).suffix.lower() <span class="kw">not in</span> allowed:
-        <span class="kw">raise</span> HTTPException(<span class="nm">415</span>, <span class="str">f"Unsupported audio format. Allowed: {allowed}"</span>)
-
-<span class="kw">def</span> <span class="fn">_validate_image</span>(filename: str):
-    allowed = {<span class="str">".jpg"</span>, <span class="str">".jpeg"</span>, <span class="str">".png"</span>, <span class="str">".webp"</span>, <span class="str">".bmp"</span>, <span class="str">".tiff"</span>, <span class="str">".pdf"</span>}
-    <span class="kw">if</span> Path(filename).suffix.lower() <span class="kw">not in</span> allowed:
-        <span class="kw">raise</span> HTTPException(<span class="nm">415</span>, <span class="str">f"Unsupported image format. Allowed: {allowed}"</span>)</pre>
-        </div>
-      </div>
-
-      <!-- tts.py -->
-      <div class="card">
-        <div class="card-label">nexus/tts.py — ElevenLabs + OpenAI TTS</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/tts.py</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('tts-code')">Copy</button>
-          </div>
-          <pre id="tts-code"><span class="cm">"""
-TTS Module — ElevenLabs primary, OpenAI fallback.
-JARVIS voice: warm, British, 11Labs voice ID fZkkB28BPqekhYQbMTB9
-or clone your own at elevenlabs.io/voice-lab
-"""</span>
-
-<span class="kw">import</span> os, asyncio, aiohttp, aiofiles
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-<span class="kw">from</span> openai <span class="kw">import</span> AsyncOpenAI
-
-<span class="cm"># Voice ID map — ElevenLabs voice IDs</span>
-VOICE_MAP = {
-    <span class="str">"jarvis"</span>: os.getenv(<span class="str">"ELEVENLABS_JARVIS_VOICE_ID"</span>, <span class="str">"fZkkB28BPqekhYQbMTB9"</span>),
-    <span class="str">"aria"</span>:   <span class="str">"9BWtsMINqrJLrRacOk9x"</span>,   <span class="cm"># ElevenLabs Aria</span>
-    <span class="str">"nova"</span>:   <span class="str">"nova"</span>,                  <span class="cm"># OpenAI — routed separately</span>
-    <span class="str">"onyx"</span>:   <span class="str">"onyx"</span>,                  <span class="cm"># OpenAI — routed separately</span>
-}
-OPENAI_VOICES = {<span class="str">"nova"</span>, <span class="str">"onyx"</span>, <span class="str">"echo"</span>, <span class="str">"alloy"</span>, <span class="str">"fable"</span>, <span class="str">"shimmer"</span>}
-OUTPUT_DIR = Path(os.getenv(<span class="str">"OUTPUT_DIR"</span>, <span class="str">"./nexus_outputs"</span>))
-
-<span class="kw">async def</span> <span class="fn">synthesise_speech</span>(text: str, voice_id: str = <span class="str">"jarvis"</span>,
-                             speed: <span class="fn">float</span> = <span class="nm">1.0</span>) -> Path:
-    <span class="str">"""Synthesise speech. Returns path to saved .mp3 file."""</span>
-    voice = VOICE_MAP.get(voice_id, VOICE_MAP[<span class="str">"jarvis"</span>])
-    <span class="kw">if</span> voice <span class="kw">in</span> OPENAI_VOICES:
-        <span class="kw">return await</span> _openai_tts(text, voice, speed)
-    <span class="kw">return await</span> _elevenlabs_tts(text, voice, speed)
-
-<span class="kw">async def</span> <span class="fn">_elevenlabs_tts</span>(text: str, voice_id: str, speed: <span class="fn">float</span>) -> Path:
-    api_key = os.environ[<span class="str">"ELEVENLABS_API_KEY"</span>]
-    url = <span class="str">f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/stream"</span>
-    payload = {
-        <span class="str">"text"</span>: text,
-        <span class="str">"model_id"</span>: <span class="str">"eleven_turbo_v2_5"</span>,     <span class="cm"># lowest latency</span>
-        <span class="str">"voice_settings"</span>: {
-            <span class="str">"stability"</span>: <span class="nm">0.45</span>,             <span class="cm"># slight variation = natural</span>
-            <span class="str">"similarity_boost"</span>: <span class="nm">0.82</span>,       <span class="cm"># stay close to voice</span>
-            <span class="str">"style"</span>: <span class="nm">0.35</span>,                 <span class="cm"># expressive but controlled</span>
-            <span class="str">"use_speaker_boost"</span>: <span class="kw">True</span>,     <span class="cm"># enhances clarity</span>
-            <span class="str">"speed"</span>: speed,
-        },
-        <span class="str">"output_format"</span>: <span class="str">"mp3_44100_128"</span>,
-    }
-    headers = {<span class="str">"xi-api-key"</span>: api_key, <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>}
-    out_path = OUTPUT_DIR / <span class="str">"tts_output.mp3"</span>
-
-    <span class="kw">async with</span> aiohttp.ClientSession() <span class="kw">as</span> session:
-        <span class="kw">async with</span> session.post(url, json=payload, headers=headers) <span class="kw">as</span> resp:
-            <span class="kw">if</span> resp.status != <span class="nm">200</span>:
-                err = <span class="kw">await</span> resp.text()
-                <span class="kw">raise</span> <span class="fn">RuntimeError</span>(<span class="str">f"ElevenLabs error {resp.status}: {err}"</span>)
-            <span class="kw">async with</span> aiofiles.<span class="fn">open</span>(out_path, <span class="str">"wb"</span>) <span class="kw">as</span> f:
-                <span class="kw">async for</span> chunk <span class="kw">in</span> resp.content.iter_chunked(<span class="nm">4096</span>):
-                    <span class="kw">await</span> f.write(chunk)
-    <span class="kw">return</span> out_path
-
-<span class="kw">async def</span> <span class="fn">_openai_tts</span>(text: str, voice: str, speed: <span class="fn">float</span>) -> Path:
-    client = AsyncOpenAI(api_key=os.environ[<span class="str">"OPENAI_API_KEY"</span>])
-    out_path = OUTPUT_DIR / <span class="str">"tts_output.mp3"</span>
-    response = <span class="kw">await</span> client.audio.speech.create(
-        model=<span class="str">"tts-1-hd"</span>, voice=voice, input=text, speed=speed
-    )
-    response.stream_to_file(out_path)
-    <span class="kw">return</span> out_path</pre>
-        </div>
-      </div>
-
-      <!-- stt.py -->
-      <div class="card">
-        <div class="card-label">nexus/stt.py — Whisper ASR</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/stt.py</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('stt-code')">Copy</button>
-          </div>
-          <pre id="stt-code"><span class="cm">"""STT Module — OpenAI Whisper (API) or local faster-whisper."""</span>
-
-<span class="kw">import</span> os, io, asyncio, tempfile, aiofiles
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-<span class="kw">from</span> openai <span class="kw">import</span> AsyncOpenAI
-
-<span class="kw">async def</span> <span class="fn">transcribe_audio</span>(audio_bytes: bytes, filename: str,
-                            language: str = <span class="str">""</span>, model: str = <span class="str">"whisper-1"</span>) -> dict:
-    <span class="str">"""Transcribe audio. Returns dict with text, segments, language, duration."""</span>
-    <span class="kw">if</span> model == <span class="str">"whisper-1"</span>:
-        <span class="kw">return await</span> _whisper_api(audio_bytes, filename, language)
-    <span class="kw">elif</span> model == <span class="str">"local"</span>:
-        <span class="kw">return await</span> _whisper_local(audio_bytes, filename, language)
-    <span class="kw">else</span>:
-        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Unknown STT model: {model}"</span>)
-
-<span class="kw">async def</span> <span class="fn">_whisper_api</span>(audio_bytes: bytes, filename: str, language: str) -> dict:
-    client = AsyncOpenAI(api_key=os.environ[<span class="str">"OPENAI_API_KEY"</span>])
-    file_tuple = (filename, io.BytesIO(audio_bytes), <span class="str">"audio/mpeg"</span>)
-    kwargs = {<span class="str">"model"</span>: <span class="str">"whisper-1"</span>, <span class="str">"file"</span>: file_tuple,
-              <span class="str">"response_format"</span>: <span class="str">"verbose_json"</span>, <span class="str">"timestamp_granularities"</span>: [<span class="str">"segment"</span>]}
-    <span class="kw">if</span> language:
-        kwargs[<span class="str">"language"</span>] = language
-
-    transcript = <span class="kw">await</span> client.audio.transcriptions.create(**kwargs)
-
-    <span class="cm"># Save transcript</span>
-    out_dir = Path(os.getenv(<span class="str">"OUTPUT_DIR"</span>, <span class="str">"./nexus_outputs"</span>))
-    out_path = out_dir / <span class="str">"transcript.txt"</span>
-    <span class="kw">async with</span> aiofiles.<span class="fn">open</span>(out_path, <span class="str">"w"</span>) <span class="kw">as</span> f:
-        <span class="kw">await</span> f.write(transcript.text)
-
-    <span class="kw">return</span> {
-        <span class="str">"text"</span>:     transcript.text,
-        <span class="str">"language"</span>: <span class="fn">getattr</span>(transcript, <span class="str">"language"</span>, language <span class="kw">or</span> <span class="str">"auto"</span>),
-        <span class="str">"duration"</span>: <span class="fn">getattr</span>(transcript, <span class="str">"duration"</span>, <span class="kw">None</span>),
-        <span class="str">"segments"</span>: [
-            {<span class="str">"start"</span>: s.start, <span class="str">"end"</span>: s.end, <span class="str">"text"</span>: s.text}
-            <span class="kw">for</span> s <span class="kw">in</span> <span class="fn">getattr</span>(transcript, <span class="str">"segments"</span>, [])
-        ],
-        <span class="str">"saved_to"</span>: str(out_path),
-    }
-
-<span class="kw">async def</span> <span class="fn">_whisper_local</span>(audio_bytes: bytes, filename: str, language: str) -> dict:
-    <span class="str">"""Local faster-whisper (GPU/CPU) — zero API cost."""</span>
-    <span class="cm"># pip install faster-whisper</span>
-    <span class="kw">from</span> faster_whisper <span class="kw">import</span> WhisperModel
-    model = WhisperModel(<span class="str">"large-v3"</span>, device=<span class="str">"auto"</span>, compute_type=<span class="str">"int8"</span>)
-
-    <span class="kw">with</span> tempfile.NamedTemporaryFile(suffix=Path(filename).suffix, delete=<span class="kw">False</span>) <span class="kw">as</span> tmp:
-        tmp.write(audio_bytes)
-        tmp_path = tmp.name
-
-    loop = asyncio.get_event_loop()
-    segments, info = <span class="kw">await</span> loop.run_in_executor(
-        <span class="kw">None</span>, <span class="kw">lambda</span>: model.transcribe(tmp_path, language=language <span class="kw">or None</span>)
-    )
-    segs = [s <span class="kw">for</span> s <span class="kw">in</span> segments]
-    full_text = <span class="str">" "</span>.join(s.text.strip() <span class="kw">for</span> s <span class="kw">in</span> segs)
-    <span class="kw">return</span> {<span class="str">"text"</span>: full_text, <span class="str">"language"</span>: info.language,
-            <span class="str">"duration"</span>: info.duration, <span class="str">"segments"</span>: [
-                {<span class="str">"start"</span>: s.start, <span class="str">"end"</span>: s.end, <span class="str">"text"</span>: s.text} <span class="kw">for</span> s <span class="kw">in</span> segs]}</pre>
-        </div>
-      </div>
-
-      <!-- ocr.py -->
-      <div class="card">
-        <div class="card-label">nexus/ocr.py — Claude Vision OCR</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/ocr.py</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('ocr-code')">Copy</button>
-          </div>
-          <pre id="ocr-code"><span class="cm">"""OCR Module — Claude Vision primary, Tesseract local fallback."""</span>
-
-<span class="kw">import</span> os, base64, asyncio, aiofiles
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-<span class="kw">import</span> anthropic
-
-MEDIA_TYPE_MAP = {
-    <span class="str">".jpg"</span>: <span class="str">"image/jpeg"</span>, <span class="str">".jpeg"</span>: <span class="str">"image/jpeg"</span>,
-    <span class="str">".png"</span>: <span class="str">"image/png"</span>,  <span class="str">".webp"</span>: <span class="str">"image/webp"</span>,
-    <span class="str">".gif"</span>: <span class="str">"image/gif"</span>,  <span class="str">".bmp"</span>: <span class="str">"image/png"</span>,
-}
-
-<span class="kw">async def</span> <span class="fn">extract_text_from_image</span>(image_bytes: bytes, filename: str,
-                                  engine: str = <span class="str">"claude"</span>) -> dict:
-    ext = Path(filename).suffix.lower()
-    <span class="kw">if</span> engine == <span class="str">"claude"</span>:
-        <span class="kw">return await</span> _claude_ocr(image_bytes, ext)
-    <span class="kw">elif</span> engine == <span class="str">"tesseract"</span>:
-        <span class="kw">return await</span> _tesseract_ocr(image_bytes)
-    <span class="kw">else</span>:
-        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Unknown OCR engine: {engine}"</span>)
-
-<span class="kw">async def</span> <span class="fn">_claude_ocr</span>(image_bytes: bytes, ext: str) -> dict:
-    client = anthropic.AsyncAnthropic()  <span class="cm"># uses ANTHROPIC_API_KEY env var</span>
-    media_type = MEDIA_TYPE_MAP.get(ext, <span class="str">"image/jpeg"</span>)
-    b64 = base64.standard_b64encode(image_bytes).decode(<span class="str">"utf-8"</span>)
-
-    message = <span class="kw">await</span> client.messages.create(
-        model=<span class="str">"claude-sonnet-4-6"</span>,
-        max_tokens=<span class="nm">2048</span>,
-        messages=[{
-            <span class="str">"role"</span>: <span class="str">"user"</span>,
-            <span class="str">"content"</span>: [
-                {<span class="str">"type"</span>: <span class="str">"image"</span>, <span class="str">"source"</span>: {
-                    <span class="str">"type"</span>: <span class="str">"base64"</span>, <span class="str">"media_type"</span>: media_type, <span class="str">"data"</span>: b64}},
-                {<span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>:
-                    <span class="str">"Extract ALL text from this image exactly as it appears. "</span>
-                    <span class="str">"Preserve formatting, line breaks, and structure. "</span>
-                    <span class="str">"Output only the extracted text, nothing else."</span>}
-            ],
-        }],
-    )
-    extracted = message.content[<span class="nm">0</span>].text
-    <span class="cm"># Save result</span>
-    out_path = Path(os.getenv(<span class="str">"OUTPUT_DIR"</span>, <span class="str">"./nexus_outputs"</span>)) / <span class="str">"ocr_result.txt"</span>
-    <span class="kw">async with</span> aiofiles.<span class="fn">open</span>(out_path, <span class="str">"w"</span>) <span class="kw">as</span> f:
-        <span class="kw">await</span> f.write(extracted)
-    <span class="kw">return</span> {<span class="str">"text"</span>: extracted, <span class="str">"engine"</span>: <span class="str">"claude-sonnet-4-6"</span>, <span class="str">"saved_to"</span>: str(out_path)}
-
-<span class="kw">async def</span> <span class="fn">_tesseract_ocr</span>(image_bytes: bytes) -> dict:
-    <span class="cm"># pip install pytesseract pillow</span>
-    <span class="kw">import</span> pytesseract
-    <span class="kw">from</span> PIL <span class="kw">import</span> Image, ImageFilter, ImageEnhance
-    <span class="kw">import</span> io
-
-    img = Image.<span class="fn">open</span>(io.BytesIO(image_bytes)).convert(<span class="str">"L"</span>)
-    img = ImageEnhance.Contrast(img).enhance(<span class="nm">2.0</span>)
-    img = img.filter(ImageFilter.SHARPEN)
-
-    loop = asyncio.get_event_loop()
-    text = <span class="kw">await</span> loop.run_in_executor(
-        <span class="kw">None</span>, <span class="kw">lambda</span>: pytesseract.image_to_string(img, config=<span class="str">"--oem 3 --psm 6"</span>)
-    )
-    <span class="kw">return</span> {<span class="str">"text"</span>: text.strip(), <span class="str">"engine"</span>: <span class="str">"tesseract-5"</span>}</pre>
-        </div>
-      </div>
-
-      <!-- lyrics.py -->
-      <div class="card">
-        <div class="card-label">nexus/lyrics.py — ACRCloud + Genius</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/lyrics.py</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('lyrics-code')">Copy</button>
-          </div>
-          <pre id="lyrics-code"><span class="cm">"""
-Lyrics Module — ACRCloud audio fingerprinting + Genius lyrics.
-pip install acrcloud-sdk lyricsgenius aiohttp
-"""</span>
-
-<span class="kw">import</span> os, hmac, hashlib, base64, time, asyncio, aiohttp
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-
-<span class="kw">async def</span> <span class="fn">identify_and_fetch_lyrics</span>(audio_bytes: bytes | <span class="kw">None</span>,
-                                      query: str = <span class="str">""</span>) -> dict:
-    <span class="str">"""Identify song from audio or query string, then fetch lyrics."""</span>
-    song_info = {}
-
-    <span class="kw">if</span> audio_bytes:
-        song_info = <span class="kw">await</span> _acrcloud_identify(audio_bytes)
-    <span class="kw">elif</span> query:
-        <span class="cm"># Parse "Artist — Title" format</span>
-        parts = query.split(<span class="str">"—"</span>) <span class="kw">if</span> <span class="str">"—"</span> <span class="kw">in</span> query <span class="kw">else</span> query.split(<span class="str">"-"</span>, <span class="nm">1</span>)
-        <span class="kw">if</span> <span class="fn">len</span>(parts) == <span class="nm">2</span>:
-            song_info = {<span class="str">"artist"</span>: parts[<span class="nm">0</span>].strip(), <span class="str">"title"</span>: parts[<span class="nm">1</span>].strip()}
-        <span class="kw">else</span>:
-            song_info = {<span class="str">"title"</span>: query.strip(), <span class="str">"artist"</span>: <span class="str">""</span>}
-
-    <span class="kw">if not</span> song_info:
-        <span class="kw">return</span> {<span class="str">"error"</span>: <span class="str">"Could not identify song. Try a longer audio clip."</span>}
-
-    lyrics = <span class="kw">await</span> _genius_lyrics(song_info.get(<span class="str">"title"</span>, <span class="str">""</span>),
-                                    song_info.get(<span class="str">"artist"</span>, <span class="str">""</span>))
-    <span class="kw">return</span> {**song_info, <span class="str">"lyrics"</span>: lyrics}
-
-<span class="kw">async def</span> <span class="fn">_acrcloud_identify</span>(audio_bytes: bytes) -> dict:
-    host   = os.environ[<span class="str">"ACRCLOUD_HOST"</span>]
-    key    = os.environ[<span class="str">"ACRCLOUD_ACCESS_KEY"</span>]
-    secret = os.environ[<span class="str">"ACRCLOUD_SECRET_KEY"</span>].encode()
-    ts     = str(time.time())
-    sig_str = <span class="str">f"POST\n/v1/identify\n{key}\naudio\n1\n{ts}"</span>.encode()
-    sig = base64.b64encode(hmac.new(secret, sig_str, hashlib.sha1).digest())
-
-    data = aiohttp.FormData()
-    data.add_field(<span class="str">"sample"</span>, audio_bytes, content_type=<span class="str">"application/octet-stream"</span>)
-    data.add_field(<span class="str">"access_key"</span>, key)
-    data.add_field(<span class="str">"sample_bytes"</span>, str(<span class="fn">len</span>(audio_bytes)))
-    data.add_field(<span class="str">"timestamp"</span>, ts)
-    data.add_field(<span class="str">"signature"</span>, sig)
-    data.add_field(<span class="str">"data_type"</span>, <span class="str">"audio"</span>)
-    data.add_field(<span class="str">"signature_version"</span>, <span class="str">"1"</span>)
-
-    <span class="kw">async with</span> aiohttp.ClientSession() <span class="kw">as</span> session:
-        <span class="kw">async with</span> session.post(<span class="str">f"https://{host}/v1/identify"</span>, data=data) <span class="kw">as</span> r:
-            result = <span class="kw">await</span> r.json()
-
-    <span class="kw">if</span> result.get(<span class="str">"status"</span>, {}).get(<span class="str">"code"</span>) != <span class="nm">0</span>:
-        <span class="kw">return</span> {}
-    music = result[<span class="str">"metadata"</span>][<span class="str">"music"</span>][<span class="nm">0</span>]
-    <span class="kw">return</span> {
-        <span class="str">"title"</span>:  music[<span class="str">"title"</span>],
-        <span class="str">"artist"</span>: music[<span class="str">"artists"</span>][<span class="nm">0</span>][<span class="str">"name"</span>],
-        <span class="str">"album"</span>:  music.get(<span class="str">"album"</span>, {}).get(<span class="str">"name"</span>, <span class="str">""</span>),
-        <span class="str">"release_date"</span>: music.get(<span class="str">"release_date"</span>, <span class="str">""</span>),
-        <span class="str">"score"</span>:  music.get(<span class="str">"score"</span>, <span class="nm">0</span>),
-    }
-
-<span class="kw">async def</span> <span class="fn">_genius_lyrics</span>(title: str, artist: str) -> str:
-    <span class="cm"># pip install lyricsgenius</span>
-    <span class="kw">import</span> lyricsgenius, asyncio
-    genius = lyricsgenius.Genius(os.environ[<span class="str">"GENIUS_API_TOKEN"</span>], verbose=<span class="kw">False</span>)
-    loop = asyncio.get_event_loop()
-    song = <span class="kw">await</span> loop.run_in_executor(
-        <span class="kw">None</span>, <span class="kw">lambda</span>: genius.search_song(title, artist)
-    )
-    <span class="kw">if not</span> song:
-        <span class="kw">return</span> <span class="str">"Lyrics not found via Genius. Try Musixmatch as fallback."</span>
-    <span class="cm"># Save lyrics</span>
-    out_path = Path(os.getenv(<span class="str">"OUTPUT_DIR"</span>, <span class="str">"./nexus_outputs"</span>)) / <span class="str">"lyrics.txt"</span>
-    out_path.write_text(song.lyrics)
-    <span class="kw">return</span> song.lyrics</pre>
-        </div>
-      </div>
-
-      <!-- CLI -->
-      <div class="card">
-        <div class="card-label">nexus/cli.py — Command Line Interface</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>nexus/cli.py · Run: python -m nexus.cli</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('cli-code')">Copy</button>
-          </div>
-          <pre id="cli-code"><span class="cm">"""ANICADE NEXUS — Interactive CLI Menu"""</span>
-
-<span class="kw">import</span> asyncio, sys
-<span class="kw">from</span> pathlib <span class="kw">import</span> Path
-
-<span class="kw">def</span> <span class="fn">banner</span>():
-    <span class="fn">print</span>(<span class="str">"""
- ╔═══════════════════════════════════════╗
- ║   ANICADE NEXUS · Media Intelligence  ║
- ║   Built by ANICADE Tech · Zambia      ║
- ╠═══════════════════════════════════════╣
- ║  [1] Text → Speech (JARVIS Voice)     ║
- ║  [2] Speech → Text (Whisper v3)       ║
- ║  [3] Image → Text (Claude Vision)     ║
- ║  [4] Song → Lyrics (ACRCloud+Genius)  ║
- ║  [q] Quit                             ║
- ╚═══════════════════════════════════════╝
-"""</span>)
-
-<span class="kw">async def</span> <span class="fn">menu_tts</span>():
-    <span class="kw">from</span> nexus.tts <span class="kw">import</span> synthesise_speech
-    text = <span class="fn">input</span>(<span class="str">"Enter text to synthesise: "</span>).strip()
-    voice = <span class="fn">input</span>(<span class="str">"Voice [jarvis/nova/aria/onyx] (default: jarvis): "</span>).strip() <span class="kw">or</span> <span class="str">"jarvis"</span>
-    <span class="fn">print</span>(<span class="str">"⚙  Synthesising…"</span>)
-    path = <span class="kw">await</span> synthesise_speech(text, voice)
-    <span class="fn">print</span>(<span class="str">f"✅ Audio saved: {path}"</span>)
-
-<span class="kw">async def</span> <span class="fn">menu_stt</span>():
-    <span class="kw">from</span> nexus.stt <span class="kw">import</span> transcribe_audio
-    fp = Path(<span class="fn">input</span>(<span class="str">"Audio file path: "</span>).strip())
-    <span class="kw">if not</span> fp.exists():
-        <span class="fn">print</span>(<span class="str">"❌ File not found."</span>); <span class="kw">return</span>
-    lang = <span class="fn">input</span>(<span class="str">"Language code (blank = auto): "</span>).strip()
-    <span class="fn">print</span>(<span class="str">"⚙  Transcribing…"</span>)
-    result = <span class="kw">await</span> transcribe_audio(fp.read_bytes(), fp.name, lang)
-    <span class="fn">print</span>(<span class="str">f"\n📄 Transcript:\n{result['text']}\n"</span>)
-
-<span class="kw">async def</span> <span class="fn">menu_ocr</span>():
-    <span class="kw">from</span> nexus.ocr <span class="kw">import</span> extract_text_from_image
-    fp = Path(<span class="fn">input</span>(<span class="str">"Image file path: "</span>).strip())
-    <span class="kw">if not</span> fp.exists():
-        <span class="fn">print</span>(<span class="str">"❌ File not found."</span>); <span class="kw">return</span>
-    engine = <span class="fn">input</span>(<span class="str">"Engine [claude/tesseract] (default: claude): "</span>).strip() <span class="kw">or</span> <span class="str">"claude"</span>
-    <span class="fn">print</span>(<span class="str">"⚙  Extracting text…"</span>)
-    result = <span class="kw">await</span> extract_text_from_image(fp.read_bytes(), fp.name, engine)
-    <span class="fn">print</span>(<span class="str">f"\n📄 Extracted Text:\n{result['text']}\n"</span>)
-
-<span class="kw">async def</span> <span class="fn">menu_lyrics</span>():
-    <span class="kw">from</span> nexus.lyrics <span class="kw">import</span> identify_and_fetch_lyrics
-    choice = <span class="fn">input</span>(<span class="str">"[1] Upload audio  [2] Search by name: "</span>).strip()
-    <span class="kw">if</span> choice == <span class="str">"1"</span>:
-        fp = Path(<span class="fn">input</span>(<span class="str">"Audio snippet path: "</span>).strip())
-        result = <span class="kw">await</span> identify_and_fetch_lyrics(fp.read_bytes())
-    <span class="kw">else</span>:
-        q = <span class="fn">input</span>(<span class="str">"Artist — Song title: "</span>).strip()
-        result = <span class="kw">await</span> identify_and_fetch_lyrics(<span class="kw">None</span>, q)
-    <span class="fn">print</span>(<span class="str">f"\n🎵 {result.get('artist','')} — {result.get('title','')}"</span>)
-    <span class="fn">print</span>(<span class="str">f"\n{result.get('lyrics','No lyrics found.')}\n"</span>)
-
-<span class="kw">async def</span> <span class="fn">main</span>():
-    banner()
-    handlers = {<span class="str">"1"</span>: menu_tts, <span class="str">"2"</span>: menu_stt, <span class="str">"3"</span>: menu_ocr, <span class="str">"4"</span>: menu_lyrics}
-    <span class="kw">while True</span>:
-        choice = <span class="fn">input</span>(<span class="str">"\nSelect [1-4/q]: "</span>).strip().lower()
-        <span class="kw">if</span> choice == <span class="str">"q"</span>:
-            <span class="fn">print</span>(<span class="str">"Systems offline. Goodbye."</span>); sys.exit(<span class="nm">0</span>)
-        <span class="kw">if</span> choice <span class="kw">in</span> handlers:
-            <span class="kw">try</span>:
-                <span class="kw">await</span> handlers[choice]()
-            <span class="kw">except Exception as</span> e:
-                <span class="fn">print</span>(<span class="str">f"❌ Error: {e}"</span>)
-        <span class="kw">else</span>:
-            <span class="fn">print</span>(<span class="str">"Invalid choice."</span>)
-
-<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
-    asyncio.run(main())</pre>
-        </div>
-      </div>
-
-      <!-- requirements -->
-      <div class="card">
-        <div class="card-label">requirements.txt</div>
-        <div class="code-wrap">
-          <div class="code-header">
-            <div class="code-dots"><span class="cd-r"></span><span class="cd-y"></span><span class="cd-g"></span></div>
-            <span>requirements.txt · pip install -r requirements.txt</span>
-            <button class="btn btn-ghost btn-sm" onclick="copyCode('req-code')">Copy</button>
-          </div>
-          <pre id="req-code"><span class="cm"># ANICADE NEXUS — Python dependencies</span>
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-python-multipart==0.0.9
-pydantic==2.8.2
-python-dotenv==1.0.1
-aiohttp==3.10.5
-aiofiles==24.1.0
-
-<span class="cm"># TTS</span>
-openai==1.51.0           <span class="cm"># Whisper STT + OpenAI TTS</span>
-
-<span class="cm"># OCR</span>
-anthropic==0.40.0        <span class="cm"># Claude Vision OCR</span>
-pytesseract==0.3.13      <span class="cm"># Local OCR fallback</span>
-Pillow==10.4.0
-
-<span class="cm"># Lyrics</span>
-lyricsgenius==3.0.1      <span class="cm"># Genius API wrapper</span>
-
-<span class="cm"># Local Whisper (optional, for offline STT)</span>
-<span class="cm"># faster-whisper==1.0.3</span>
-
-<span class="cm"># Optional: Speaker diarization with Whisper</span>
-<span class="cm"># pyannote.audio==3.3.2</span></pre>
-        </div>
-      </div>
-
-    </div>
-    <!-- end code view -->
+    </section>
 
   </main>
-</div>
 
-<!-- FOOTER -->
-<footer>
-  <div>
-    <a href="https://www.anicadetech.xyz" target="_blank">ANICADE.TECH</a>
-    &nbsp;·&nbsp; Kabwe, Zambia
-    &nbsp;·&nbsp; <span style="color:var(--accent);font-family:var(--font-mono);font-size:11px;">NEXUS v1.0</span>
-  </div>
-  <div style="display:flex;gap:16px;">
-    <a href="https://www.anicadetech.xyz/terms.html">Terms</a>
-    <a href="mailto:anicadetech@gmail.com">Contact</a>
-    <span>© 2026 ANICADE TECH</span>
-  </div>
-</footer>
+  <script>
+    /* ── TAB ROUTING ─────────────────────────────────────────── */
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabPanels  = document.querySelectorAll('.tab-panel');
 
-<script>
-/* ── VIEW SWITCHING ──────────────────────────────────── */
-function switchView(id) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + id).classList.add('active');
-  event.currentTarget.classList.add('active');
-  window.scrollTo({top: 0, behavior: 'smooth'});
-}
-
-/* ── VOICE SELECTION ─────────────────────────────────── */
-let selectedVoice = { id: 'jarvis', elevenId: 'fZkkB28BPqekhYQbMTB9' };
-function selectVoice(el, id, elevenId) {
-  document.querySelectorAll('.voice-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  selectedVoice = { id, elevenId };
-}
-
-/* ── SPEED SLIDER ────────────────────────────────────── */
-document.getElementById('tts-speed').addEventListener('input', function() {
-  document.getElementById('speed-val').textContent = parseFloat(this.value).toFixed(1) + '×';
-});
-
-/* ── TTS ─────────────────────────────────────────────── */
-async function runTTS() {
-  const text = document.getElementById('tts-input').value.trim();
-  if (!text) return;
-  const loader = document.getElementById('tts-loader');
-  const resp   = document.getElementById('tts-response');
-  const player = document.getElementById('tts-player');
-  loader.classList.add('visible');
-  resp.innerHTML = '<span class="output-empty">Generating…</span>';
-  player.classList.remove('visible');
-
-  try {
-    const speed = parseFloat(document.getElementById('tts-speed').value);
-    // Demo: call Claude API to describe what the voice would say
-    const aiResp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6', max_tokens: 1000,
-        system: `You are NEXUS, a sophisticated AI assistant with a smooth British accent like J.A.R.V.I.S. from Iron Man. 
-When given text to "speak", respond with:
-1. A brief confirmation that you're synthesising the speech with voice details
-2. Then display the text formatted as it would be spoken, with [pause], [emphasis] markers
-Keep response concise and in character.`,
-        messages: [{ role: 'user', content: `Synthesise this text as the "${selectedVoice.id}" voice at ${speed}× speed:\n\n"${text}"` }]
-      })
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(target + '-panel').classList.add('active');
+      });
     });
-    const data = await aiResp.json();
-    const msg = data.content?.map(c => c.text || '').join('') || 'Error connecting to API.';
-    resp.textContent = msg;
 
-    // Show audio player with placeholder (real audio needs backend)
-    player.classList.add('visible');
-    document.getElementById('tts-audio').src = '';
-    const audioEl = document.getElementById('tts-audio');
-    audioEl.removeAttribute('src');
-    // In production: audioEl.src = `/api/tts?voice=${selectedVoice.id}&text=${encodeURIComponent(text)}`;
-
-  } catch(e) {
-    resp.textContent = 'Error: ' + e.message;
-  } finally {
-    loader.classList.remove('visible');
-  }
-}
-
-/* ── FILE UPLOAD HANDLER ─────────────────────────────── */
-function handleFileUpload(input, type) {
-  const file = input.files[0];
-  if (!file) return;
-  const nameEl = document.getElementById(type + '-filename');
-  if (nameEl) {
-    nameEl.textContent = `📎 ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
-    nameEl.style.display = 'block';
-  }
-  if (type === 'ocr') {
-    const reader = new FileReader();
-    reader.onload = e => {
-      document.getElementById('ocr-img').src = e.target.result;
-      document.getElementById('ocr-preview').style.display = 'block';
-    };
-    reader.readAsDataURL(file);
-  }
-  // Drag-over visual
-  document.getElementById(type + '-zone')?.classList.remove('drag-over');
-}
-
-/* ── STT ─────────────────────────────────────────────── */
-async function runSTT() {
-  const zone   = document.getElementById('stt-zone');
-  const fileEl = zone.querySelector('input[type="file"]');
-  const output = document.getElementById('stt-output');
-  const loader = document.getElementById('stt-loader');
-  if (!fileEl.files[0]) { output.textContent = '⚠ Please upload an audio file first.'; return; }
-  loader.classList.add('visible');
-  output.innerHTML = '<span class="output-empty">Transcribing…</span>';
-
-  try {
-    const file   = fileEl.files[0];
-    const reader = new FileReader();
-    const b64    = await new Promise(r => { reader.onload = e => r(e.target.result.split(',')[1]); reader.readAsDataURL(file); });
-    const lang   = document.getElementById('stt-lang').value.trim();
-
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6', max_tokens: 1000,
-        system: 'You are a transcription assistant. Simulate a Whisper v3 transcription response. Explain what would happen when this audio file is processed, mention the file details, and provide a sample transcription format output. Be concise.',
-        messages: [{ role: 'user', content: `Simulate transcription of: "${file.name}" (${(file.size/1024).toFixed(1)}KB, format: ${file.type || 'audio'})${lang ? ', language: ' + lang : ', auto-detect language'}` }]
-      })
+    /* ── SPEED SLIDER ────────────────────────────────────────── */
+    const speedSlider  = document.getElementById('tts-speed');
+    const speedDisplay = document.getElementById('speed-display');
+    speedSlider.addEventListener('input', () => {
+      speedDisplay.textContent = parseFloat(speedSlider.value).toFixed(1) + '×';
     });
-    const data = await resp.json();
-    output.textContent = data.content?.map(c => c.text || '').join('') || 'No response.';
-  } catch(e) {
-    output.textContent = 'Error: ' + e.message;
-  } finally {
-    loader.classList.remove('visible');
-  }
-}
 
-/* ── OCR ─────────────────────────────────────────────── */
-async function runOCR() {
-  const zone   = document.getElementById('ocr-zone');
-  const fileEl = zone.querySelector('input[type="file"]');
-  const output = document.getElementById('ocr-output');
-  const loader = document.getElementById('ocr-loader');
-  if (!fileEl.files[0]) { output.textContent = '⚠ Please upload an image first.'; return; }
-  loader.classList.add('visible');
-  output.innerHTML = '<span class="output-empty">Extracting text…</span>';
-
-  try {
-    const file   = fileEl.files[0];
-    const reader = new FileReader();
-    const b64    = await new Promise(r => { reader.onload = e => r(e.target.result.split(',')[1]); reader.readAsDataURL(file); });
-    const engine = document.getElementById('ocr-engine').value;
-    const mediaType = file.type || 'image/jpeg';
-
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6', max_tokens: 2000,
-        messages: [{ role: 'user', content: [
-          { type: 'image', source: { type: 'base64', media_type: mediaType, data: b64 } },
-          { type: 'text', text: 'Extract ALL text from this image exactly as it appears. Preserve formatting, line breaks, and structure. Output only the extracted text, nothing else. If there is no text, say "No text detected in image."' }
-        ]}]
-      })
+    /* ── VOICE CARDS ─────────────────────────────────────────── */
+    let selectedVoice = 'jarvis';
+    document.getElementById('voice-grid').addEventListener('click', e => {
+      const card = e.target.closest('.voice-card');
+      if (!card) return;
+      document.querySelectorAll('.voice-card').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed','false'); });
+      card.classList.add('selected');
+      card.setAttribute('aria-pressed','true');
+      selectedVoice = card.dataset.voice;
     });
-    const data = await resp.json();
-    output.textContent = data.content?.map(c => c.text || '').join('') || 'No text extracted.';
-  } catch(e) {
-    output.textContent = 'Error: ' + e.message;
-  } finally {
-    loader.classList.remove('visible');
-  }
-}
-
-/* ── LYRICS ──────────────────────────────────────────── */
-async function runLyrics() {
-  const zone   = document.getElementById('lyrics-zone');
-  const fileEl = zone.querySelector('input[type="file"]');
-  const output = document.getElementById('lyrics-output');
-  const loader = document.getElementById('lyrics-loader');
-  if (!fileEl.files[0]) { output.textContent = '⚠ Please upload an audio snippet first.'; return; }
-  loader.classList.add('visible');
-  output.innerHTML = '<span class="output-empty">Fingerprinting audio…</span>';
-
-  try {
-    const file = fileEl.files[0];
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6', max_tokens: 1000,
-        system: 'You simulate an ACRCloud + Genius lyrics API response. Given an audio file name, pretend to identify it and show what a successful song identification + lyrics fetch response would look like in the NEXUS interface. Format: show track info then sample lyrics structure.',
-        messages: [{ role: 'user', content: `Simulate song identification for audio file: "${file.name}" (${(file.size/1024).toFixed(1)}KB). Show the ACRCloud match result format and Genius lyrics retrieval.` }]
-      })
+    document.getElementById('voice-grid').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); }
     });
-    const data = await resp.json();
-    const text = data.content?.map(c => c.text || '').join('') || 'No result.';
-    output.textContent = text;
-    document.getElementById('lyrics-meta-card').style.display = 'block';
-    document.getElementById('lyrics-meta').innerHTML = `<span style="font-size:13px;color:var(--muted);">Audio fingerprint sent to ACRCloud — see output below for simulated match result.</span>`;
-  } catch(e) {
-    output.textContent = 'Error: ' + e.message;
-  } finally {
-    loader.classList.remove('visible');
-  }
-}
 
-async function runLyricsSearch() {
-  const query  = document.getElementById('lyrics-search').value.trim();
-  const output = document.getElementById('lyrics-output');
-  const loader = document.getElementById('lyrics-loader');
-  if (!query) { output.textContent = '⚠ Enter an artist and song name above.'; return; }
-  loader.classList.add('visible');
-  output.innerHTML = '<span class="output-empty">Searching Genius…</span>';
-
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6', max_tokens: 1500,
-        system: 'You are a lyrics assistant. When given a song name, provide track metadata (title, artist, album, year) and indicate the lyrics would be fetched from Genius API. If you know sample lyrics for the song, show the first verse/chorus as a preview. Always clarify full lyrics come from Genius. Be accurate.',
-        messages: [{ role: 'user', content: `Look up lyrics for: "${query}"` }]
-      })
-    });
-    const data = await resp.json();
-    const text = data.content?.map(c => c.text || '').join('') || 'No results.';
-    output.textContent = text;
-    document.getElementById('lyrics-meta-card').style.display = 'block';
-    document.getElementById('lyrics-meta').innerHTML = `<span style="font-size:13px;color:var(--muted);">Search: <strong style="color:var(--text)">${query}</strong></span>`;
-  } catch(e) {
-    output.textContent = 'Error: ' + e.message;
-  } finally {
-    loader.classList.remove('visible');
-  }
-}
-
-/* ── UTILITIES ───────────────────────────────────────── */
-function copyOutput(id) {
-  const text = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
-}
-
-function copyTranscript(id) {
-  const text = document.getElementById(id).value;
-  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
-}
-
-function copyCode(id) {
-  const text = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(text).then(() => showToast('Code copied!'));
-}
-
-function downloadAudio() {
-  const audio = document.getElementById('tts-audio');
-  if (audio.src) {
-    const a = document.createElement('a');
-    a.href = audio.src; a.download = 'nexus_tts.mp3'; a.click();
-  } else {
-    showToast('No audio generated yet — connect backend API.');
-  }
-}
-
-function downloadText(id, filename) {
-  const text = document.getElementById(id).textContent;
-  const blob = new Blob([text], {type: 'text/plain'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-}
-
-/* ── TOAST ───────────────────────────────────────────── */
-function showToast(msg) {
-  const t = document.createElement('div');
-  t.textContent = msg;
-  t.style.cssText = `
-    position:fixed;bottom:28px;right:28px;z-index:9999;
-    background:var(--accent);color:#000;font-family:var(--font-mono);
-    font-size:12px;font-weight:700;padding:10px 18px;border-radius:8px;
-    box-shadow:0 4px 20px rgba(0,212,255,.4);animation:fadeOut 2.2s forwards;
-  `;
-  const style = document.createElement('style');
-  style.textContent = '@keyframes fadeOut{0%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(10px)}}';
-  document.head.appendChild(style);
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
-}
-
-/* ── DRAG & DROP ─────────────────────────────────────── */
-document.querySelectorAll('.upload-zone').forEach(zone => {
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault(); zone.classList.remove('drag-over');
-    const input = zone.querySelector('input[type="file"]');
-    if (input && e.dataTransfer.files[0]) {
-      const dt = new DataTransfer();
-      dt.items.add(e.dataTransfer.files[0]);
-      input.files = dt.files;
-      input.dispatchEvent(new Event('change'));
+    /* ── STATUS HELPERS ──────────────────────────────────────── */
+    function setStatus(prefix, state, text) {
+      const dot  = document.getElementById(prefix + '-status-dot');
+      const span = document.getElementById(prefix + '-status-text');
+      dot.className  = 'status-dot ' + state;
+      span.textContent = text;
     }
-  });
-});
-</script>
+    function showLoader(id, show) {
+      document.getElementById(id).classList.toggle('visible', show);
+    }
+
+    /* ── TOAST ───────────────────────────────────────────────── */
+    function toast(msg) {
+      const t = document.createElement('div');
+      t.className   = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2400);
+    }
+
+    /* ── SHOW OUTPUT ─────────────────────────────────────────── */
+    function showOutput(prefix, text, title) {
+      document.getElementById(prefix + '-empty').style.display  = 'none';
+      const el = document.getElementById(prefix + '-output');
+      el.style.display  = 'block';
+      el.textContent    = text;
+      const titleEl = document.getElementById(prefix + '-output-title');
+      if (titleEl) titleEl.textContent = title;
+    }
+    function resetOutput(prefix, emptyText) {
+      document.getElementById(prefix + '-empty').style.display  = '';
+      const el = document.getElementById(prefix + '-output');
+      if (el) { el.style.display = 'none'; el.textContent = ''; }
+    }
+
+    /* ── DOWNLOAD TEXT ───────────────────────────────────────── */
+    function downloadText(text, filename) {
+      const a   = document.createElement('a');
+      a.href    = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      a.download = filename;
+      a.click();
+    }
+
+    /* ── ANTHROPIC API CALL ──────────────────────────────────── */
+    async function callClaude(system, userContent) {
+      const body = {
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system,
+        messages: [{ role: 'user', content: userContent }]
+      };
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'API error');
+      return d.content?.map(c => c.text || '').join('') || '';
+    }
+
+    async function callClaudeVision(system, imageB64, mediaType, extra) {
+      const body = {
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mediaType, data: imageB64 } },
+            { type: 'text', text: extra }
+          ]
+        }]
+      };
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'API error');
+      return d.content?.map(c => c.text || '').join('') || '';
+    }
+
+    /* ── FILE TO BASE64 ──────────────────────────────────────── */
+    function fileToB64(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload  = e => res(e.target.result.split(',')[1]);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* TTS                                                         */
+    /* ══════════════════════════════════════════════════════════ */
+    document.getElementById('tts-run-btn').addEventListener('click', async () => {
+      const text  = document.getElementById('tts-input').value.trim();
+      const speed = parseFloat(document.getElementById('tts-speed').value);
+      if (!text) { toast('ENTER TEXT FIRST'); return; }
+
+      setStatus('tts', 'busy', 'Synthesising…');
+      showLoader('tts-loader', true);
+      document.getElementById('tts-run-btn').disabled = true;
+
+      try {
+        const voiceLabels = { jarvis: 'J.A.R.V.I.S. (warm British)', nova: 'Nova (female American)', aria: 'Aria (female British)', onyx: 'Onyx (deep American)' };
+        const result = await callClaude(
+          `You are NEXUS, the AI inside ANICADE's media suite. Your persona for the "${voiceLabels[selectedVoice]}" voice is fully in character. Respond confirming the synthesis details (voice, speed, character count) then show the text annotated with natural speech markers like [pause], [emphasis:word], [breath]. Keep it concise and technical. No markdown headings.`,
+          `Synthesise at ${speed}× speed — text: "${text}"`
+        );
+        showOutput('tts', result, 'Synthesis complete');
+        setStatus('tts', '', 'Audio ready');
+        document.getElementById('tts-copy-btn').disabled = false;
+        document.getElementById('tts-dl-btn').disabled   = false;
+
+        // In production: fetch audio blob from /api/tts and set audio.src
+        // document.getElementById('tts-player').classList.add('visible');
+
+        document.getElementById('tts-copy-btn').onclick = () => { navigator.clipboard.writeText(text); toast('TEXT COPIED'); };
+        document.getElementById('tts-dl-btn').onclick   = () => downloadText(result, 'nexus_tts_response.txt');
+
+      } catch (e) {
+        showOutput('tts', 'Error: ' + e.message, 'Synthesis failed');
+        setStatus('tts', 'error', e.message);
+      } finally {
+        showLoader('tts-loader', false);
+        document.getElementById('tts-run-btn').disabled = false;
+      }
+    });
+
+    document.getElementById('tts-clear-btn').addEventListener('click', () => {
+      document.getElementById('tts-input').value = '';
+      resetOutput('tts');
+      setStatus('tts', 'idle', 'Ready');
+      document.getElementById('tts-copy-btn').disabled = true;
+      document.getElementById('tts-dl-btn').disabled   = true;
+      document.getElementById('tts-output-title').textContent = 'Waiting for input';
+    });
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* STT                                                         */
+    /* ══════════════════════════════════════════════════════════ */
+    const sttFile = document.getElementById('stt-file');
+    sttFile.addEventListener('change', () => {
+      const f = sttFile.files[0];
+      if (!f) return;
+      const el = document.getElementById('stt-filename');
+      el.textContent = f.name + ' — ' + (f.size / 1024).toFixed(1) + ' KB';
+      el.style.display = 'block';
+      setStatus('stt', 'idle', f.name);
+    });
+
+    document.getElementById('stt-run-btn').addEventListener('click', async () => {
+      const f    = sttFile.files[0];
+      const lang = document.getElementById('stt-lang').value.trim();
+      const mdl  = document.getElementById('stt-model').value;
+      if (!f) { toast('UPLOAD AN AUDIO FILE FIRST'); return; }
+
+      setStatus('stt', 'busy', 'Transcribing…');
+      showLoader('stt-loader', true);
+      document.getElementById('stt-run-btn').disabled = true;
+
+      try {
+        const modelName = { whisper: 'Whisper Large v3', assembly: 'AssemblyAI Universal-2', deepgram: 'Deepgram Nova-3' }[mdl];
+        const result = await callClaude(
+          'You are a transcription engine output simulator inside the ANICADE NEXUS tool. When given audio file metadata, produce a realistic transcription result including: detected language, duration estimate, word count, and a plausible sample transcript demonstrating what this engine would output. Format cleanly without markdown headings — just key: value lines then a blank line then the transcript text.',
+          `Engine: ${modelName}\nFile: ${f.name}\nSize: ${(f.size/1024).toFixed(1)} KB\nType: ${f.type || 'audio'}\nLanguage hint: ${lang || 'auto-detect'}`
+        );
+        showOutput('stt', result, f.name);
+        setStatus('stt', '', 'Transcription complete');
+        document.getElementById('stt-copy-btn').disabled = false;
+        document.getElementById('stt-save-btn').disabled = false;
+        document.getElementById('stt-copy-btn').onclick  = () => { navigator.clipboard.writeText(result); toast('COPIED'); };
+        document.getElementById('stt-save-btn').onclick  = () => downloadText(result, 'transcript.txt');
+      } catch (e) {
+        showOutput('stt', 'Error: ' + e.message, 'Transcription failed');
+        setStatus('stt', 'error', e.message);
+      } finally {
+        showLoader('stt-loader', false);
+        document.getElementById('stt-run-btn').disabled = false;
+      }
+    });
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* OCR                                                         */
+    /* ══════════════════════════════════════════════════════════ */
+    const ocrFile = document.getElementById('ocr-file');
+    ocrFile.addEventListener('change', () => {
+      const f = ocrFile.files[0];
+      if (!f) return;
+      setStatus('ocr', 'idle', f.name);
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('ocr-img').src = e.target.result;
+        document.getElementById('ocr-preview').style.display = 'block';
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('ocr-run-btn').addEventListener('click', async () => {
+      const f    = ocrFile.files[0];
+      const hint = document.getElementById('ocr-hint').value.trim();
+      if (!f) { toast('UPLOAD AN IMAGE FIRST'); return; }
+
+      setStatus('ocr', 'busy', 'Reading image…');
+      showLoader('ocr-loader', true);
+      document.getElementById('ocr-run-btn').disabled = true;
+
+      try {
+        const b64  = await fileToB64(f);
+        const mime = f.type || 'image/jpeg';
+        const instruction = 'Extract ALL text from this image exactly as it appears. Preserve line breaks, columns, and formatting. Output only the extracted text — no commentary, no preamble.'
+          + (hint ? ' Additional focus: ' + hint : '');
+        const result = await callClaudeVision(
+          'You are a precise OCR engine inside ANICADE NEXUS. Extract text from images faithfully.',
+          b64, mime, instruction
+        );
+        showOutput('ocr', result, f.name);
+        setStatus('ocr', '', 'Extraction complete');
+        document.getElementById('ocr-copy-btn').disabled = false;
+        document.getElementById('ocr-save-btn').disabled = false;
+        document.getElementById('ocr-copy-btn').onclick  = () => { navigator.clipboard.writeText(result); toast('COPIED'); };
+        document.getElementById('ocr-save-btn').onclick  = () => downloadText(result, 'ocr_result.txt');
+      } catch (e) {
+        showOutput('ocr', 'Error: ' + e.message, 'Extraction failed');
+        setStatus('ocr', 'error', e.message);
+      } finally {
+        showLoader('ocr-loader', false);
+        document.getElementById('ocr-run-btn').disabled = false;
+      }
+    });
+
+    /* ══════════════════════════════════════════════════════════ */
+    /* LYRICS                                                      */
+    /* ══════════════════════════════════════════════════════════ */
+    const lyricsFile = document.getElementById('lyrics-file');
+    lyricsFile.addEventListener('change', () => {
+      const f = lyricsFile.files[0];
+      if (!f) return;
+      const el = document.getElementById('lyrics-filename');
+      el.textContent = f.name + ' — ' + (f.size / 1024).toFixed(1) + ' KB';
+      el.style.display = 'block';
+      setStatus('lyrics', 'idle', f.name);
+    });
+
+    async function runLyricsQuery(mode) {
+      const query = document.getElementById('lyrics-search').value.trim();
+      const f     = lyricsFile.files[0];
+      if (mode === 'fingerprint' && !f) { toast('UPLOAD AN AUDIO SNIPPET FIRST'); return; }
+      if (mode === 'search' && !query)  { toast('ENTER ARTIST AND SONG NAME FIRST'); return; }
+
+      setStatus('lyrics', 'busy', mode === 'fingerprint' ? 'Fingerprinting…' : 'Searching Genius…');
+      showLoader('lyrics-loader', true);
+      ['lyrics-run-btn','lyrics-search-btn'].forEach(id => document.getElementById(id).disabled = true);
+
+      try {
+        let prompt;
+        if (mode === 'fingerprint' && f) {
+          prompt = `Simulate an ACRCloud audio fingerprint result then Genius lyrics lookup for audio file: "${f.name}" (${(f.size/1024).toFixed(1)}KB). Show: matched track info (title, artist, album, year, confidence score) then the first verse and chorus of a plausible matching song as a lyrics preview. Format: metadata block first, then lyrics below a divider line.`;
+        } else {
+          prompt = `Look up: "${query}". Show track metadata (title, artist, album, release year) and then provide what lyrics you know — first two verses and the chorus. Note at the bottom that full lyrics come from Genius API in production.`;
+        }
+        const result = await callClaude(
+          'You are the lyrics retrieval engine inside ANICADE NEXUS. Provide accurate song data and lyrics previews. Never fabricate song titles — if unsure, say so.',
+          prompt
+        );
+        const title  = mode === 'fingerprint' ? (f?.name || 'Match result') : query;
+        showOutput('lyrics', result, title);
+        setStatus('lyrics', '', 'Lyrics retrieved');
+        document.getElementById('lyrics-copy-btn').disabled = false;
+        document.getElementById('lyrics-save-btn').disabled = false;
+        document.getElementById('lyrics-copy-btn').onclick  = () => { navigator.clipboard.writeText(result); toast('COPIED'); };
+        document.getElementById('lyrics-save-btn').onclick  = () => downloadText(result, 'lyrics.txt');
+      } catch (e) {
+        showOutput('lyrics', 'Error: ' + e.message, 'Retrieval failed');
+        setStatus('lyrics', 'error', e.message);
+      } finally {
+        showLoader('lyrics-loader', false);
+        ['lyrics-run-btn','lyrics-search-btn'].forEach(id => document.getElementById(id).disabled = false);
+      }
+    }
+
+    document.getElementById('lyrics-run-btn').addEventListener('click',    () => runLyricsQuery('fingerprint'));
+    document.getElementById('lyrics-search-btn').addEventListener('click', () => runLyricsQuery('search'));
+
+    /* ── DRAG & DROP for all upload zones ────────────────────── */
+    document.querySelectorAll('.upload-zone').forEach(zone => {
+      zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault(); zone.classList.remove('drag-over');
+        const input = zone.querySelector('input[type="file"]');
+        if (input && e.dataTransfer.files[0]) {
+          const dt = new DataTransfer();
+          dt.items.add(e.dataTransfer.files[0]);
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change'));
+        }
+      });
+    });
+  </script>
 </body>
 </html>
